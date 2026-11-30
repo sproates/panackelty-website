@@ -31,6 +31,7 @@
 <li class="toc-level-2"><a href="#paths-cancellation-and-ownership">Paths, cancellation and ownership</a></li>
 <li class="toc-level-2"><a href="#filemetadata">FileMetadata</a></li>
 <li class="toc-level-2"><a href="#filesystemerror">FilesystemError</a></li>
+<li class="toc-level-3"><a href="#filesystemerror-render">FilesystemError.render()</a></li>
 <li class="toc-level-2"><a href="#example-and-compatibility">Example and compatibility</a></li>
 <li class="toc-level-2"><a href="#complete-example-async-temporary-note">Complete example: async temporary note</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Read and write files, inspect directories and manage temporary paths with explicit bounds and checked failures.</p>
@@ -160,7 +161,7 @@
 enum FileKind { RegularFile, Directory, SymbolicLink, OtherFile }</code></pre>
 <h2 id="filesystemerror">FilesystemError</h2>
 <pre><code class="language-panack">record FilesystemError { operation: FilesystemOperation, kind: FilesystemErrorKind, native: HostError }</code></pre>
-<p><code>operation</code> records the requested operation and its paths/bounds. Missing entries, permissions, existing destinations, wrong entry types and exceeded limits have distinct categories. Unknown host codes remain <code>OtherFailure</code>. Use <code>problem.kind</code> for control flow and <code>problem.render()</code> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
+<p><code>operation</code> records the requested operation and its paths/bounds. Missing entries, permissions, existing destinations, wrong entry types and exceeded limits have distinct categories. Unknown host codes remain <code>OtherFailure</code>. Use <code>problem.kind</code> for control flow and <a href="../../reference/stdlib-filesystem/#filesystemerror-render">render</a> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
 <pre><code class="language-panack">enum FilesystemErrorKind {
   NotFound,
   PermissionDenied,
@@ -192,6 +193,12 @@ enum FileKind { RegularFile, Directory, SymbolicLink, OtherFile }</code></pre>
   UnsupportedHost,
   OtherFailure
 }</code></pre>
+<h3 id="filesystemerror-render">FilesystemError.render()</h3>
+<pre><code class="language-panack">pure render(): Str</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation of this error, including the available operation and failure details.</p>
+<p>Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.</p>
 <h2 id="example-and-compatibility">Example and compatibility</h2>
 <p><a href="../../playbook/async-stdlib/#complete-example-async-temporary-note">The temporary-note program</a> preserves both the primary failure and a cleanup failure. <code>temp_file</code> and <code>temp_directory</code> remain compatibility names for the canonical creation operations.</p>
 <h2 id="complete-example-async-temporary-note">Complete example: async temporary note</h2>

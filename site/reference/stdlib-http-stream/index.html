@@ -20,6 +20,7 @@
 <li class="toc-level-2"><a href="#read">read()</a></li>
 <li class="toc-level-2"><a href="#close">close()</a></li>
 <li class="toc-level-2"><a href="#httpstreamerror">HttpStreamError</a></li>
+<li class="toc-level-3"><a href="#httpstreamerror-render">HttpStreamError.render()</a></li>
 <li class="toc-level-2"><a href="#use-the-http-package-for-urls">Use the HTTP package for URLs</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Send raw HTTP request bytes and read a bounded response stream. Parsing and framing belong to the HTTP package.</p>
 <h2 id="import">Import</h2>
@@ -61,10 +62,16 @@
 <p><strong>Errors:</strong> A pending read prevents close (<code>ReadBusy</code>). Closed or foreign handles are invalid.</p>
 <h2 id="httpstreamerror">HttpStreamError</h2>
 <pre><code class="language-panack">record HttpStreamError { operation: HttpStreamOperation, kind: HttpStreamErrorKind, native: Str }</code></pre>
-<p>Here <code>native</code> is the original transport text, not a <code>HostError</code>. Available libcurl and TLS detail is preserved; request bytes are not retained. Use <code>problem.kind</code> for control flow and <code>problem.render()</code> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
+<p>Here <code>native</code> is the original transport text, not a <code>HostError</code>. Available libcurl and TLS detail is preserved; request bytes are not retained. Use <code>problem.kind</code> for control flow and <a href="../../reference/stdlib-http-stream/#httpstreamerror-render">render</a> for a human-readable explanation.</p>
 <pre><code class="language-panack">enum HttpStreamErrorKind {
   InvalidArguments, TimedOut, NameResolutionFailed, TlsVerificationFailed, TlsFailed, ConnectionFailed, WriteFailed, ReadFailed, ResponseLimitExceeded, InvalidStream, ReadBusy, ResourceLimit, Unavailable, ResolverUnavailable, ClockFailed, InitializationFailed, PollingFailed, InvocationEnded, OtherFailure
 }</code></pre>
+<h3 id="httpstreamerror-render">HttpStreamError.render()</h3>
+<pre><code class="language-panack">pure render(): Str</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation of this error, including the available operation and failure details.</p>
+<p>Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.</p>
 <h2 id="use-the-http-package-for-urls">Use the HTTP package for URLs</h2>
 <p>Most applications should use <code>http/client/async</code>, not construct raw HTTP bytes. <a href="../../playbook/async-stdlib/#complete-example-diagnostic-http-client">The diagnostic client example</a> shows URL requests, status handling and detailed errors. Browser/WASI hosts do not provide this native transport.</p><p class="source-reference">Implementation: <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/src/stdlib/network/http_stream.panack">view source on GitHub</a>.</p></article></div>
 <!-- SITE_CLOSING -->

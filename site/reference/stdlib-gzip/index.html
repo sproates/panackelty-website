@@ -22,6 +22,7 @@
 <li class="toc-level-2"><a href="#gzipchunk">GzipChunk</a></li>
 <li class="toc-level-2"><a href="#cancellation">Cancellation</a></li>
 <li class="toc-level-2"><a href="#gziperror">GzipError</a></li>
+<li class="toc-level-3"><a href="#gziperror-render">GzipError.render()</a></li>
 <li class="toc-level-2"><a href="#example">Example</a></li>
 <li class="toc-level-2"><a href="#complete-example-async-gzip">Complete example: async gzip</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Decode gzip incrementally with checked trailers, bounded work and an explicit total output budget.</p>
@@ -71,12 +72,18 @@
 <p>Copies alias one decoder. Cancellation before a native step makes no mutation; cancellation after it does not undo decoding. Task/VM teardown closes resources. An allocation failure after mutation closes the resource so it cannot be reused in an uncertain state.</p>
 <h2 id="gziperror">GzipError</h2>
 <pre><code class="language-panack">record GzipError { operation: GzipOperation, kind: GzipErrorKind, native: HostError }</code></pre>
-<p><code>operation</code> records creation with its output limit, a decode call with input byte count/final-input flag, or close. Use <code>problem.kind</code> for control flow and <code>problem.render()</code> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
+<p><code>operation</code> records creation with its output limit, a decode call with input byte count/final-input flag, or close. Use <code>problem.kind</code> for control flow and <a href="../../reference/stdlib-gzip/#gziperror-render">render</a> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
 <pre><code class="language-panack">enum GzipErrorKind {
   InvalidDecoder, ChunkTooLarge, UnsupportedOutputLimit, OutputLimitExceeded,
   DecoderStopped, DecodeFailed, IncompleteInput, DecoderUnavailable,
   InvalidArgument, ResourceLimit, UnsupportedHost, OtherFailure
 }</code></pre>
+<h3 id="gziperror-render">GzipError.render()</h3>
+<pre><code class="language-panack">pure render(): Str</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation of this error, including the available operation and failure details.</p>
+<p>Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.</p>
 <h2 id="example">Example</h2>
 <p><a href="../../playbook/async-resources/#complete-example-async-gzip">Decode the complete gzip example</a>, including unconsumed input and explicit close.</p>
 <h2 id="complete-example-async-gzip">Complete example: async gzip</h2>

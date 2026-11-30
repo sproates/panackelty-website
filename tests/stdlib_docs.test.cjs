@@ -40,8 +40,9 @@ test('API entries retain reviewed signatures and explain parameters and results'
   for(const {signature}of signatures)assert(source.includes(signature),`missing signature: ${signature}`);
   for(const d of modules){
     const md=fs.readFileSync(`docs/stdlib/${d.name}`,'utf8');
-    for(const section of md.split(/^## /m).slice(1)){
+    for(const section of md.split(/^#{2,3} /m).slice(1)){
       if(!section.split('\n')[0].endsWith('()'))continue;
+      assert.match(section,/```panack\n[^`]+\n```/,`${d.route}: missing signature`);
       assert(section.includes('**Parameters**'),`${d.route}: missing parameter explanation`);
       assert(section.includes('**Returns:**'),`${d.route}: missing result explanation`);
     }

@@ -18,7 +18,9 @@
 <div class="capabilities-layout"><nav class="capabilities-toc" aria-label="On this page"><p class="eyebrow">On this page</p><ul><li class="toc-level-2"><a href="#import">Import</a></li>
 <li class="toc-level-2"><a href="#empty">empty()</a></li>
 <li class="toc-level-2"><a href="#slice">slice()</a></li>
-<li class="toc-level-2"><a href="#value-methods">Value methods</a></li></ul></nav>
+<li class="toc-level-2"><a href="#value-methods">Value methods</a></li>
+<li class="toc-level-3"><a href="#bytes-len">Bytes.len()</a></li>
+<li class="toc-level-3"><a href="#bytes-slice">Bytes.slice()</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Construct empty bytes and take bounded slices. Byte values are distinct from text.</p>
 <h2 id="import">Import</h2>
 <pre><code class="language-panack">import stdlib/bytes as bytes</code></pre>
@@ -37,10 +39,24 @@
 <li><code>end: Nat</code> — end offset, exclusive.</li>
 </ul>
 <p><strong>Returns:</strong> <code>Bytes</code>, the selected slice.</p>
-<p>Pure compatibility function. New code may use <code>data.slice(start,end)</code> with the same bounds contract.</p>
-<p><strong>Errors:</strong> Bounds must satisfy <code>start &lt;= end &lt;= data.len()</code>. Invalid bounds trap; this operation does not return a <code>Result</code>.</p>
+<p>Pure compatibility function. Uses the bounds and failure contract of <a href="../../reference/stdlib-bytes/#bytes-slice">Bytes.slice</a>.</p>
 <h2 id="value-methods">Value methods</h2>
-<p><code>data.len(): Nat</code> returns the byte count. <code>data.slice(start: Nat,end: Nat): Bytes</code> takes the same bounded half-open slice as the module function. <code>length()</code> remains the compatibility length name. UTF-8 decoding is a separate checked operation: <a href="../../reference/stdlib-utf8/#decode">utf8.decode</a>.</p><p class="source-reference">Implementation: <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/src/stdlib/bytes.panack">view source on GitHub</a>.</p></article></div>
+<h3 id="bytes-len">Bytes.len()</h3>
+<pre><code class="language-panack">pure len(): Nat</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Nat</code>, the number of bytes.</p>
+<p>The compatibility method <code>length()</code> returns the same count.</p>
+<h3 id="bytes-slice">Bytes.slice()</h3>
+<pre><code class="language-panack">pure slice(start: Nat, end: Nat): Bytes</code></pre>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>start: Nat</code>: start offset, inclusive.</li>
+<li><code>end: Nat</code>: end offset, exclusive.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Bytes</code>, the selected half-open slice of this value.</p>
+<p><strong>Errors:</strong> Bounds must satisfy <code>start &lt;= end &lt;= self.len()</code>. Invalid bounds trap; this operation does not return a <code>Result</code>.</p>
+<p>UTF-8 decoding is a separate checked operation: <a href="../../reference/stdlib-utf8/#decode">utf8.decode</a>.</p><p class="source-reference">Implementation: <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/src/stdlib/bytes.panack">view source on GitHub</a>.</p></article></div>
 <!-- SITE_CLOSING -->
 </main><!-- SITE_FOOTER -->
 <script src="../../site.js" defer></script>

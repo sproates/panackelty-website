@@ -18,6 +18,7 @@
 <div class="capabilities-layout"><nav class="capabilities-toc" aria-label="On this page"><p class="eyebrow">On this page</p><ul><li class="toc-level-2"><a href="#import">Import</a></li>
 <li class="toc-level-2"><a href="#decode">decode()</a></li>
 <li class="toc-level-2"><a href="#utf8error">Utf8Error</a></li>
+<li class="toc-level-3"><a href="#utf8error-render">Utf8Error.render()</a></li>
 <li class="toc-level-2"><a href="#example">Example</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Decode bytes to text with an explicit error location and category.</p>
 <h2 id="import">Import</h2>
@@ -37,7 +38,13 @@ enum Utf8ErrorKind {
   InvalidLeadingByte, InvalidContinuationByte, TruncatedSequence,
   OverlongEncoding, SurrogateCodePoint, CodePointOutOfRange
 }</code></pre>
-<p><code>offset</code> is the offending continuation byte, or otherwise the start of the invalid sequence. <code>render(): Str</code> produces a human explanation including that zero-based location. This pure error contains no host error.</p>
+<p><code>offset</code> is the offending continuation byte, or otherwise the start of the invalid sequence. This pure error contains no host error.</p>
+<h3 id="utf8error-render">Utf8Error.render()</h3>
+<pre><code class="language-panack">pure render(): Str</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation of this error, including the zero-based byte offset.</p>
+<p>Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.</p>
 <h2 id="example">Example</h2>
 <p><a href="../../playbook/async-input-and-files/#complete-example-async-console-input">The console input program</a> decodes a bounded complete buffer and reports invalid input.</p><p class="source-reference">Implementation: <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/src/stdlib/encoding/utf8.panack">view source on GitHub</a>.</p></article></div>
 <!-- SITE_CLOSING -->

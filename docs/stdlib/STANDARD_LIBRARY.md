@@ -1,6 +1,7 @@
-# Standard library: ordinary and async APIs
+# Standard library
 
-This page describes the **alpha.16 standard library**. Install the matching
+Find the **alpha.16 standard-library** module for your task, then open its
+reference for signatures, parameters, results, errors and limits. Install the matching
 compiler, VM and library together. Host I/O examples require the native toolchain.
 
 ## Choose an import, keep the function names
@@ -57,127 +58,32 @@ The [testing modules](../../src/stdlib/testing.panack) provide assertions;
 [testing/reporting](../../src/stdlib/testing/reporting.panack) have `/async`
 counterparts for effectful test support.
 
-## Clock and duration values
-
-`now()` returns a monotonic `Instant`, not a calendar date. `end.difference(start)`
-returns a signed `Duration`. Instants obtained during one execution share a clock
-domain; later readings may equal earlier readings. Do not persist an instant and
-compare it with a reading from another invocation.
-
-`seconds(Int)`, `milliseconds(Int)` and `nanoseconds(Int)` are pure exact factories.
-`from_fractional_seconds(Rat)` returns a result because a fraction smaller than one
-nanosecond cannot be represented. `duration.as_seconds()` returns an exact `Rat`;
-`duration.as_nanoseconds()` returns an `Int`.
-
-`sleep(Duration)` returns `Result[Unit,SleepError]`. The async form suspends the
-calling task. Zero is an immediate wait; negative or unsupported durations fail.
-See [the timing example](../../examples/async_timing.panack).
-
-## Console and environment
-
-`environment.get(name)` returns `Option[Str]`: `None()` means absent, while
-`Some("")` means present with an empty value.
-
-`console.read(limit)` returns `Result[Option[Bytes],ConsoleError]`. A successful
-read contains one non-empty chunk of at most `limit` bytes; `None()` means EOF.
-The allowed limit is 1 through 65536. Reads are chunks, not lines. UTF-8 characters
-can cross chunk boundaries, so preserve incomplete bytes when building a text
-reader. `encoding/utf8.decode(bytes)` is the checked pure conversion for a complete
-buffer; invalid text returns an error with a byte offset and category.
-
-Console writes accept at most 16384 UTF-8 bytes before the optional newline.
-`write`/`write_line` target stdout; `write_error`/`write_error_line` target stderr.
-All return `Result[Unit,ConsoleError]`. A failed diagnostic write cannot itself be
-reported reliably to that same stream; the examples still exit unsuccessfully.
-
-## Files and cleanup
-
-Filesystem APIs accept `Path`, not text. `path.from_text` validates a path without
-accessing the filesystem. `path.current()` names the current directory.
-
-General operations include `metadata`, `read(path,limit)`, `read_chunk(path,offset,limit)`,
-`write`, `write_atomic`, `list_directory`, `create_directory`, `remove_file`,
-`remove_directory`, `create_temp_file`, `create_temp_directory` and
-`directories_overlap`. Bounded reads fail rather than silently truncating data.
-These operations return `FilesystemError` on failure.
-
-Confined reads take a root and a relative path. Use the confined interface when
-reading beneath a designated root is part of the security boundary; concatenating
-paths is not a substitute. Directory staging is a separate opaque resource for
-building and publishing a tree. Publication and cleanup rules are specified in
-[the filesystem contract](SPEC.md).
-
-The [temporary-note example](../../examples/async_temporary_note.panack) attempts
-cleanup after both success and failure, and preserves both errors when the main
-operation and cleanup fail. Ordinary control flow does not promise that cleanup
-code runs after task cancellation or process termination. Use each resource's
-specified cancellation behaviour rather than assuming automatic language scopes.
-
-The [input and publication walkthrough](../guides/ASYNC_INPUT_AND_FILES.md) provides complete console-EOF and staged/confined filesystem examples.
-
-## Processes
-
-`process.run(Command)` returns `Result[ProcessOutput,ProcessError]`. Construct a
-command with executable `Path`, argument list, input `Bytes`, working-directory
-`Path`, `ProcessEnvironment`, timeout `Duration` and output-byte limit.
-
-`InheritEnvironment(entries)` applies entries over the inherited environment.
-`ExactEnvironment(entries)` supplies only those entries. Arguments are passed
-as arguments; Panack does not interpret them as shell syntax.
-
-A completed process can still report `Exited(nonzero)` or `Signalled(signal)`.
-Inspect `output.termination` as well as the outer result. `stdout` and `stderr`
-are byte buffers. Timeouts and output limits are execution failures rather than
-successful output with invented exit codes. Process errors preserve native detail
-without retaining argument, environment or input/output contents.
-
-The [async subprocess example](../../examples/async_pipe_input.panack) runs
-`/bin/cat` with explicit input, environment, timeout and output limit, checks its
-termination, and decodes stdout. It requires that POSIX executable.
-
 ## Streams and owned resources
 
-SHA-256 contexts, gzip decoders, HTTP streams and directory stages are opaque
-resources belonging to the current invocation. Copying a handle does not create
-an independent resource. Explicit close/discard invalidates aliases; check the
-returned result. Follow each API's lifecycle and cancellation contract.
+Use the module reference for each resource's ownership, limits, cancellation and
+cleanup contract. The [async resource guide](/playbook/async-resources/) shows
+complete SHA-256 and gzip workflows. The [input and publication guide](/playbook/async-input-and-files/)
+combines console input, staging and confined reads.
 
-`sha256.hash(Bytes)` is a pure one-shot operation bounded to 16 MiB. Larger inputs
-use a context. Async context updates and gzip steps yield between bounded pieces
-of work; they do not make arbitrarily large CPU computations instantaneous.
-Gzip decoding has an explicit output limit, including protection against highly
-compressed input expanding beyond that limit.
-
-Raw HTTP streams accept request bytes and return response bytes; HTTP parsing
-belongs to the HTTP package. An empty successful read means EOF. The timeout
-includes time between reads, and cancelling a pending read closes the stream.
-
-For complete GET requests, use the package export `http/client/async`: its
-`get`/`get_with_limits` return `HttpClientError`, retaining the HTTP category,
-optional transport detail and scheme/host/port context. This is a package import,
-not `stdlib/http`. Existing `http/client` and `http/stream` remain compatible.
-See [the package documentation](../../packages/http/README.md) and the
-[diagnostic client example](../../examples/network/http_diagnostic_client/README.md).
-
-Canonical TCP APIs take `Duration` values. Current TCP deadlines must be whole
-milliseconds, at most 60 seconds; client/admission deadlines must be positive and
-drain may be zero. Callback failures and native failures cannot always be
-separated by the existing ABI, so some error categories deliberately remain broad.
-
-For complete SHA-256 and gzip examples, see [async resource ownership and cleanup](../guides/ASYNC_RESOURCES.md). The guide also links the HTTP uptime service.
+For complete HTTP requests, start with the [HTTP Client reference](/reference/http-client/).
+For incoming requests, use the [HTTP Server reference](/reference/http-server/)
+and [Server Playbook](/playbook/http-server/).
 
 ## Handle domain errors
 
-Console, sleep, filesystem, process, HTTP stream, TCP, SHA-256 and gzip APIs expose
-domain-specific errors with typed categories and preserved native information.
-Use categories for control flow and `.render()` for a human explanation. Do not
-parse rendered prose to identify a failure or automatically retry every error.
-`ClockError`, path errors and checked UTF-8 errors have their own contracts;
-there is no universal error record or universal `.render()` method.
+Read the error contract on the relevant module page. Where an error exposes a
+category, use it for control flow and its documented rendering method for a human
+explanation. Do not parse diagnostic prose or automatically retry every error.
+There is no universal error record or rendering method.
 
-The [domain-error contract](../design/STDLIB_DOMAIN_ERRORS.md) lists categories,
-context, lifecycle restrictions and known limits. The
-[migration guide](../guides/STDLIB_MIGRATION.md) explains compatibility imports.
+For example, [filesystem errors](/reference/stdlib-filesystem/#filesystemerror),
+[process errors](/reference/stdlib-process/#processerror) and
+[HTTP stream errors](/reference/stdlib-http-stream/#httpstreamerror) have different
+context and native-detail types. Pure value failures are documented with
+[paths](/reference/stdlib-path/), [durations](/reference/stdlib-time/)
+and [UTF-8 decoding](/reference/stdlib-utf8/#utf8error).
+
+See the [migration guide](/playbook/stdlib-migration/) when replacing compatibility imports.
 
 ## Testing reference
 

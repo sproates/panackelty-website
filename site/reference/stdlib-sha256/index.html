@@ -23,6 +23,7 @@
 <li class="toc-level-2"><a href="#close">close()</a></li>
 <li class="toc-level-2"><a href="#ownership-and-cancellation">Ownership and cancellation</a></li>
 <li class="toc-level-2"><a href="#sha256error">Sha256Error</a></li>
+<li class="toc-level-3"><a href="#sha256error-render">Sha256Error.render()</a></li>
 <li class="toc-level-2"><a href="#example">Example</a></li>
 <li class="toc-level-2"><a href="#complete-example-async-digest">Complete example: async digest</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Hash a bounded byte value or incrementally hash larger input with an owned context.</p>
@@ -79,11 +80,17 @@
 <p>Contexts cannot cross invocation boundaries. Async operations yield after a bounded native mutation, not halfway through it. Cancellation before that step makes no change; cancellation afterwards does not roll it back. Task/VM teardown closes owned resources. A failure to allocate an acknowledgement after mutation closes the context rather than leaving an uncertain reusable state.</p>
 <h2 id="sha256error">Sha256Error</h2>
 <pre><code class="language-panack">record Sha256Error { operation: Sha256Operation, kind: Sha256ErrorKind, native: HostError }</code></pre>
-<p><code>operation</code> identifies creation, update (with byte count), finish or close. Input contents and handles are not retained. Use <code>problem.kind</code> for control flow and <code>problem.render()</code> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
+<p><code>operation</code> identifies creation, update (with byte count), finish or close. Input contents and handles are not retained. Use <code>problem.kind</code> for control flow and <a href="../../reference/stdlib-sha256/#sha256error-render">render</a> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
 <pre><code class="language-panack">enum Sha256ErrorKind {
   InvalidContext, ChunkTooLarge, InvalidArgument, InitializationFailed,
   DigestFailed, ResourceLimit, UnsupportedHost, OtherFailure
 }</code></pre>
+<h3 id="sha256error-render">Sha256Error.render()</h3>
+<pre><code class="language-panack">pure render(): Str</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation of this error, including the available operation and failure details.</p>
+<p>Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.</p>
 <h2 id="example">Example</h2>
 <p><a href="../../playbook/async-resources/#complete-example-async-digest">Hash multiple chunks with cleanup</a>.</p>
 <h2 id="complete-example-async-digest">Complete example: async digest</h2>

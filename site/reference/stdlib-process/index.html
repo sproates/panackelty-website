@@ -22,6 +22,7 @@
 <li class="toc-level-2"><a href="#command">Command</a></li>
 <li class="toc-level-2"><a href="#processoutput">ProcessOutput</a></li>
 <li class="toc-level-2"><a href="#processerror">ProcessError</a></li>
+<li class="toc-level-3"><a href="#processerror-render">ProcessError.render()</a></li>
 <li class="toc-level-2"><a href="#example">Example</a></li>
 <li class="toc-level-2"><a href="#complete-example-async-pipe-input">Complete example: async pipe input</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Run a bounded subprocess, inspect its termination and access invocation arguments.</p>
@@ -78,12 +79,18 @@ enum ProcessTermination { Exited(Nat), Signalled(Nat) }</code></pre>
   executable: Path, working_directory: Path, timeout: Duration, output_limit: Nat,
   kind: ProcessErrorKind, native: HostError
 }</code></pre>
-<p>The record preserves executable, directory and bounds, but excludes arguments, environment and input/output contents. Use <code>problem.kind</code> for control flow and <code>problem.render()</code> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
+<p>The record preserves executable, directory and bounds, but excludes arguments, environment and input/output contents. Use <code>problem.kind</code> for control flow and <a href="../../reference/stdlib-process/#processerror-render">render</a> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
 <pre><code class="language-panack">enum ProcessErrorKind {
   InvalidTimeout, LimitExceeded, InvalidArgument, InvalidEnvironment, LaunchFailed,
   TimedOut, OutputLimitExceeded, ClockUnavailable, ResourceLimit, Cancelled,
   HostFailure, UnsupportedHost, OtherFailure
 }</code></pre>
+<h3 id="processerror-render">ProcessError.render()</h3>
+<pre><code class="language-panack">pure render(): Str</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation of this error, including the available operation and failure details.</p>
+<p>Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.</p>
 <h2 id="example">Example</h2>
 <p><a href="../../playbook/async-stdlib/#complete-example-async-pipe-input">Run the complete bounded subprocess example</a>.</p>
 <h2 id="complete-example-async-pipe-input">Complete example: async pipe input</h2>

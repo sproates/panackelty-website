@@ -43,7 +43,15 @@
 <li class="toc-level-3"><a href="#contextualserver-destroy">ContextualServer.destroy</a></li>
 <li class="toc-level-2"><a href="#handler-inputs-and-responses">Handler inputs and responses</a></li>
 <li class="toc-level-3"><a href="#request-fields">Request fields</a></li>
+<li class="toc-level-3"><a href="#request-header">Request.header()</a></li>
+<li class="toc-level-3"><a href="#request-header-values">Request.header_values()</a></li>
 <li class="toc-level-3"><a href="#responsewriter">ResponseWriter</a></li>
+<li class="toc-level-3"><a href="#responsewriter-status">ResponseWriter.status()</a></li>
+<li class="toc-level-3"><a href="#responsewriter-header">ResponseWriter.header()</a></li>
+<li class="toc-level-3"><a href="#responsewriter-add-header">ResponseWriter.add_header()</a></li>
+<li class="toc-level-3"><a href="#responsewriter-send">ResponseWriter.send()</a></li>
+<li class="toc-level-3"><a href="#responsewriter-send-bytes">ResponseWriter.send_bytes()</a></li>
+<li class="toc-level-3"><a href="#response-example">Response example</a></li>
 <li class="toc-level-2"><a href="#routing-and-errors">Routing and errors</a></li>
 <li class="toc-level-2"><a href="#fixed-limits">Fixed limits</a></li>
 <li class="toc-level-2"><a href="#runnable-programs">Runnable programs</a></li>
@@ -298,17 +306,72 @@ async main(): Unit {
 <li><code>method</code>: The HTTP method.</li>
 <li><code>path</code>: The raw request path.</li>
 <li><code>query</code>: The raw query string without the leading question mark.</li>
-<li><code>headers</code>: Headers in request order. <code>request.header(name)</code> returns the first case-insensitive match; <code>header_values(name)</code> preserves repeated values.</li>
+<li><code>headers</code>: Headers in request order, including repeated fields.</li>
 <li><code>body</code>: The buffered request body bytes.</li>
 </ul>
-<h3 id="responsewriter">ResponseWriter</h3>
-<p><code>ResponseWriter</code> starts with status 200. A handler can:</p>
+<h3 id="request-header">Request.header()</h3>
+<pre><code class="language-panack">pure header(name: Str): Option[Str]</code></pre>
+<p><strong>Parameters</strong></p>
 <ul>
-<li>Set the status with <code>status</code>.</li>
-<li>Replace a header with <code>header</code>, or append a repeated header with <code>add_header</code>.</li>
-<li>Finish the response once with <code>send</code> or <code>send_bytes</code>.</li>
+<li><code>name: Str</code>: the header name, matched case-insensitively.</li>
 </ul>
-<p>Text responses default to UTF-8 plain text; byte responses default to <code>application/octet-stream</code>. The server supplies framing headers and closes each connection after one response.</p>
+<p><strong>Returns:</strong> <code>Option[Str]</code>. <code>Some</code> contains the first matching value in request order; <code>None</code> means no header matches.</p>
+<p>Pure. Use <a href="../../reference/http-server/#request-header-values">header_values</a> when repeated values matter.</p>
+<h3 id="request-header-values">Request.header_values()</h3>
+<pre><code class="language-panack">pure header_values(name: Str): [Str]</code></pre>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>name: Str</code>: the header name, matched case-insensitively.</li>
+</ul>
+<p><strong>Returns:</strong> <code>[Str]</code>, all matching values in request order, or an empty list when none match.</p>
+<p>Pure. Values are returned separately without combining repeated fields.</p>
+<h3 id="responsewriter">ResponseWriter</h3>
+<p><code>ResponseWriter</code> starts with status 200 and belongs to one request. Its methods are ordinary effectful calls, including inside async handlers. They return <code>Unit</code>, not <code>Result</code>; invalid responses and writer misuse follow the <a href="../../reference/http-server/#routing-and-errors">request failure rules</a>. Send exactly once and do not change headers or status after sending. The server supplies framing headers and closes each connection after one response.</p>
+<h3 id="responsewriter-status">ResponseWriter.status()</h3>
+<pre><code class="language-panack">status(code: Nat): Unit</code></pre>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>code: Nat</code>: the final HTTP status, from 200 through 599.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Unit</code>. Sets the status for the response.</p>
+<p><strong>Errors:</strong> An invalid status rejects the response. Statuses 204 and 304 require an empty body.</p>
+<h3 id="responsewriter-header">ResponseWriter.header()</h3>
+<pre><code class="language-panack">header(name: Str, value: Str): Unit</code></pre>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>name: Str</code>: a nonempty HTTP token identifying the header.</li>
+<li><code>value: Str</code>: printable ASCII text or tab, without line breaks.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Unit</code>. Replaces all existing case-insensitive matches with this header.</p>
+<p><strong>Errors:</strong> Invalid fields or headers exceeding the response limit reject the response. <code>Content-Length</code>, <code>Transfer-Encoding</code> and <code>Connection</code> are reserved for the server.</p>
+<h3 id="responsewriter-add-header">ResponseWriter.add_header()</h3>
+<pre><code class="language-panack">add_header(name: Str, value: Str): Unit</code></pre>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>name: Str</code>: a header name under the same rules as <code>header</code>.</li>
+<li><code>value: Str</code>: a header value under the same rules as <code>header</code>.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Unit</code>. Appends a header, preserving existing values with the same name.</p>
+<p><strong>Errors:</strong> Uses the validation, reserved-name and size rules of <a href="../../reference/http-server/#responsewriter-header">header</a>.</p>
+<h3 id="responsewriter-send">ResponseWriter.send()</h3>
+<pre><code class="language-panack">send(text: Str): Unit</code></pre>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>text: Str</code>: the complete response body, encoded as UTF-8.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Unit</code>. Commits the response with the selected status and headers.</p>
+<p>Defaults to <code>Content-Type: text/plain; charset=utf-8</code> unless the handler set a content type.</p>
+<p><strong>Errors:</strong> The encoded body must fit the 1 MiB response limit and must be empty for status 204 or 304. Invalid responses are rejected under the <a href="../../reference/http-server/#routing-and-errors">request failure rules</a>.</p>
+<h3 id="responsewriter-send-bytes">ResponseWriter.send_bytes()</h3>
+<pre><code class="language-panack">send_bytes(body: Bytes): Unit</code></pre>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>body: Bytes</code>: the complete response body, at most 1 MiB.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Unit</code>. Commits the response bytes with the selected status and headers.</p>
+<p>Defaults to <code>Content-Type: application/octet-stream</code> unless the handler set a content type.</p>
+<p><strong>Errors:</strong> Uses the size, status and lifecycle rules of <a href="../../reference/http-server/#responsewriter-send">send</a>.</p>
+<h3 id="response-example">Response example</h3>
 <pre><code class="language-panack">async echo(request: http.Request,
     response: http.ResponseWriter): Result[Unit,Str] {
   response.send_bytes(request.body)
@@ -336,8 +399,7 @@ async main(): Unit {
 ./bin/panack run --project examples/network/http_contextual_server/panack.json 8081</code></pre>
 <p>The <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/examples/network/http_server/README.md">ordinary example README</a> shows GET and POST routes, requests to try, expected responses, and links to the source and manifest. The <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/examples/network/http_contextual_server/README.md">contextual example README</a> demonstrates typed shared configuration and fallback routing. The integration suite runs both checked-in examples from source and saved bytecode.</p>
 <h2 id="source-and-test-evidence">Source and test evidence</h2>
-<p>This reference follows the exported declarations in <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/packages/http/src/server.panack">packages/http/src/server.panack</a>, route policy in <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/packages/http/src/routing.panack">routing.panack</a>, and runtime limits in <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/src/vm/tcp_server.c">tcp_server.c</a>. Behaviour is checked by <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/tests/http_package.sh">tests/http_package.sh</a>, <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/tests/unit/vm/http_state.c">http_state.c</a>, and the HTTP package tests described in the <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/tests/README.md">test guide</a>.</p>
-<p>This is the first Server reference page for review. It does not extend the format to other HTTP types or the wider standard library.</p></article>
+<p>This reference follows the exported declarations in <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/packages/http/src/server.panack">packages/http/src/server.panack</a>, route policy in <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/packages/http/src/routing.panack">routing.panack</a>, and runtime limits in <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/src/vm/tcp_server.c">tcp_server.c</a>. Behaviour is checked by <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/tests/http_package.sh">tests/http_package.sh</a>, <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/tests/unit/vm/http_state.c">http_state.c</a>, and the HTTP package tests described in the <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/tests/README.md">test guide</a>.</p></article>
 </div>
 <!-- SITE_CLOSING -->
 </main>

@@ -73,13 +73,27 @@ Closes the transport and invalidates every alias. Explicit close releases it ear
 record HttpStreamError { operation: HttpStreamOperation, kind: HttpStreamErrorKind, native: Str }
 ```
 
-Here `native` is the original transport text, not a `HostError`. Available libcurl and TLS detail is preserved; request bytes are not retained. Use `problem.kind` for control flow and `problem.render()` for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
+Here `native` is the original transport text, not a `HostError`. Available libcurl and TLS detail is preserved; request bytes are not retained. Use `problem.kind` for control flow and [render](#httpstreamerror-render) for a human-readable explanation.
 
 ```panack
 enum HttpStreamErrorKind {
   InvalidArguments, TimedOut, NameResolutionFailed, TlsVerificationFailed, TlsFailed, ConnectionFailed, WriteFailed, ReadFailed, ResponseLimitExceeded, InvalidStream, ReadBusy, ResourceLimit, Unavailable, ResolverUnavailable, ClockFailed, InitializationFailed, PollingFailed, InvocationEnded, OtherFailure
 }
 ```
+
+### HttpStreamError.render()
+
+```panack
+pure render(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, a human-readable explanation of this error, including the available operation and failure details.
+
+Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.
 
 
 ## Use the HTTP package for URLs

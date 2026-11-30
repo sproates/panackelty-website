@@ -86,7 +86,7 @@ Copies alias one decoder. Cancellation before a native step makes no mutation; c
 record GzipError { operation: GzipOperation, kind: GzipErrorKind, native: HostError }
 ```
 
-`operation` records creation with its output limit, a decode call with input byte count/final-input flag, or close. Use `problem.kind` for control flow and `problem.render()` for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
+`operation` records creation with its output limit, a decode call with input byte count/final-input flag, or close. Use `problem.kind` for control flow and [render](#gziperror-render) for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
 
 ```panack
 enum GzipErrorKind {
@@ -95,6 +95,20 @@ enum GzipErrorKind {
   InvalidArgument, ResourceLimit, UnsupportedHost, OtherFailure
 }
 ```
+
+### GzipError.render()
+
+```panack
+pure render(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, a human-readable explanation of this error, including the available operation and failure details.
+
+Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.
 
 
 ## Example

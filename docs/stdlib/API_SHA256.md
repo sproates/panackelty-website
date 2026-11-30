@@ -105,7 +105,7 @@ Contexts cannot cross invocation boundaries. Async operations yield after a boun
 record Sha256Error { operation: Sha256Operation, kind: Sha256ErrorKind, native: HostError }
 ```
 
-`operation` identifies creation, update (with byte count), finish or close. Input contents and handles are not retained. Use `problem.kind` for control flow and `problem.render()` for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
+`operation` identifies creation, update (with byte count), finish or close. Input contents and handles are not retained. Use `problem.kind` for control flow and [render](#sha256error-render) for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
 
 ```panack
 enum Sha256ErrorKind {
@@ -113,6 +113,20 @@ enum Sha256ErrorKind {
   DigestFailed, ResourceLimit, UnsupportedHost, OtherFailure
 }
 ```
+
+### Sha256Error.render()
+
+```panack
+pure render(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, a human-readable explanation of this error, including the available operation and failure details.
+
+Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.
 
 
 ## Example

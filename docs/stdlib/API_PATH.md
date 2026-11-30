@@ -55,15 +55,101 @@ Pure. This is not a host call resolving an absolute working directory.
 
 ## Path methods
 
-All methods are pure.
+All methods are pure and operate on the path value without accessing the filesystem.
 
-- `join(child: Path): Result[Path,PathError]` appends a relative child; an absolute child produces `AbsolutePathAppend`. This does not establish confinement.
-- `parent(): Path` returns the lexical parent, retaining the behaviour of the compatibility name `directory()`.
-- `filename(): Option[Path]` returns the final path component when there is one.
-- `is_absolute(): Bool` tests the path form.
-- `native_bytes(): Bytes` preserves the exact native representation.
-- `to_text(): Result[Str,PathError]` requires valid UTF-8; otherwise returns `PathNotUtf8`.
-- `display(): Str` provides text for diagnostics even when the path is not valid UTF-8. Do not use display text to reconstruct a native path.
+### join()
+
+```panack
+pure join(child: Path): Result[Path,PathError]
+```
+
+**Parameters**
+
+- `child: Path`: the relative path to append.
+
+**Returns:** `Result[Path,PathError]`. `Ok` contains the joined path.
+
+**Errors:** `AbsolutePathAppend` if the child is absolute. Joining does not establish filesystem confinement.
+
+### parent()
+
+```panack
+pure parent(): Path
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Path`, the lexical parent.
+
+The compatibility method `directory()` has the same signature and behaviour.
+
+### filename()
+
+```panack
+pure filename(): Option[Path]
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Option[Path]`. `Some` contains the final path component; `None` means there is no filename component.
+
+### is_absolute()
+
+```panack
+pure is_absolute(): Bool
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Bool`, true when the path has an absolute form.
+
+### native_bytes()
+
+```panack
+pure native_bytes(): Bytes
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Bytes`, the exact native representation, including bytes which are not valid UTF-8.
+
+### to_text()
+
+```panack
+pure to_text(): Result[Str,PathError]
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Result[Str,PathError]`. `Ok` contains the path decoded as UTF-8.
+
+**Errors:** `PathNotUtf8` if the native bytes are not valid UTF-8.
+
+### display()
+
+```panack
+pure display(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, diagnostic text even when the path is not valid UTF-8.
+
+Do not use display text to reconstruct a native path.
+
+## PathError
 
 `PathError` is `EmptyPath`, `PathContainsNul`, `PathNotUtf8` or `AbsolutePathAppend`. These are path-value failures, separate from `FilesystemError` returned by host operations.
 

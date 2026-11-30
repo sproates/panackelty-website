@@ -35,11 +35,37 @@ pure slice(data: Bytes, start: Nat, end: Nat): Bytes
 
 **Returns:** `Bytes`, the selected slice.
 
-Pure compatibility function. New code may use `data.slice(start,end)` with the same bounds contract.
-
-**Errors:** Bounds must satisfy `start <= end <= data.len()`. Invalid bounds trap; this operation does not return a `Result`.
+Pure compatibility function. Uses the bounds and failure contract of [Bytes.slice](#bytes-slice).
 
 ## Value methods
 
-`data.len(): Nat` returns the byte count. `data.slice(start: Nat,end: Nat): Bytes` takes the same bounded half-open slice as the module function. `length()` remains the compatibility length name. UTF-8 decoding is a separate checked operation: [utf8.decode](/reference/stdlib-utf8/#decode).
+### Bytes.len()
 
+```panack
+pure len(): Nat
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Nat`, the number of bytes.
+
+The compatibility method `length()` returns the same count.
+
+### Bytes.slice()
+
+```panack
+pure slice(start: Nat, end: Nat): Bytes
+```
+
+**Parameters**
+
+- `start: Nat`: start offset, inclusive.
+- `end: Nat`: end offset, exclusive.
+
+**Returns:** `Bytes`, the selected half-open slice of this value.
+
+**Errors:** Bounds must satisfy `start <= end <= self.len()`. Invalid bounds trap; this operation does not return a `Result`.
+
+UTF-8 decoding is a separate checked operation: [utf8.decode](/reference/stdlib-utf8/#decode).
