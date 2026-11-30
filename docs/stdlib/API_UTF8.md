@@ -33,7 +33,22 @@ enum Utf8ErrorKind {
 }
 ```
 
-`offset` is the offending continuation byte, or otherwise the start of the invalid sequence. `render(): Str` produces a human explanation including that zero-based location. This pure error contains no host error.
+`offset` is the offending continuation byte, or otherwise the start of the invalid sequence. This pure error contains no host error.
+
+### Utf8Error.render()
+
+```panack
+pure render(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, a human-readable explanation of this error, including the zero-based byte offset.
+
+Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.
+
 
 ## Example
 

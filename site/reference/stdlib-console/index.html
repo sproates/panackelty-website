@@ -22,6 +22,7 @@
 <li class="toc-level-2"><a href="#write-error">write_error()</a></li>
 <li class="toc-level-2"><a href="#write-error-line">write_error_line()</a></li>
 <li class="toc-level-2"><a href="#consoleerror">ConsoleError</a></li>
+<li class="toc-level-3"><a href="#consoleerror-render">ConsoleError.render()</a></li>
 <li class="toc-level-2"><a href="#example">Example</a></li>
 <li class="toc-level-2"><a href="#complete-example-async-console-input">Complete example: async console input</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Read bounded byte chunks from standard input and write checked text to standard output or standard error.</p>
@@ -77,10 +78,16 @@
 <p><strong>Errors:</strong> <code>OutputTooLarge</code> when the message exceeds the byte limit; I/O, worker-resource and unsupported-host failures are retained.</p>
 <h2 id="consoleerror">ConsoleError</h2>
 <pre><code class="language-panack">record ConsoleError { operation: ConsoleOperation, kind: ConsoleErrorKind, native: HostError }</code></pre>
-<p><code>operation</code> distinguishes reading (including the limit), stdout writes and stderr writes. The error does not retain the output text. Use <code>problem.kind</code> for control flow and <code>problem.render()</code> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
+<p><code>operation</code> distinguishes reading (including the limit), stdout writes and stderr writes. The error does not retain the output text. Use <code>problem.kind</code> for control flow and <a href="../../reference/stdlib-console/#consoleerror-render">render</a> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
 <pre><code class="language-panack">enum ConsoleErrorKind {
   InvalidReadLimit, OutputTooLarge, ReadBusy, IOFailure, ResourceLimit, UnsupportedHost, OtherFailure
 }</code></pre>
+<h3 id="consoleerror-render">ConsoleError.render()</h3>
+<pre><code class="language-panack">pure render(): Str</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation of this error, including the available operation and failure details.</p>
+<p>Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.</p>
 <h2 id="example">Example</h2>
 <p><a href="../../playbook/async-input-and-files/#complete-example-async-console-input">Read the complete bounded-input program</a>. It handles EOF, the total input limit, invalid UTF-8 and failed output.</p>
 <h2 id="complete-example-async-console-input">Complete example: async console input</h2>

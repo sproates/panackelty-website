@@ -140,11 +140,25 @@ The summary counts accepted, successful and failed clients.
 record TcpError { operation: TcpOperation, kind: TcpErrorKind, native: Str }
 ```
 
-`native` is the preserved runtime/callback text. No errno is invented and no request or response contents are retained. Use `problem.kind` for control flow and `problem.render()` for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
+`native` is the preserved runtime/callback text. No errno is invented and no request or response contents are retained. Use `problem.kind` for control flow and [render](#tcperror-render) for a human-readable explanation.
 
 ```panack
 enum TcpErrorKind { InvalidArguments, InvalidAddress, TimedOut, ConnectFailed, SocketFailed, BindFailed, ListenFailed, AcceptFailed, ReadFailed, WriteFailed, ShutdownFailed, PeerClosed, ResponseLimitExceeded, RequestLimitExceeded, ClockFailed, PollFailed, Unavailable, InvalidDuration, ClientFailure, ServiceOrCallbackFailure, OtherFailure }
 ```
+
+### TcpError.render()
+
+```panack
+pure render(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, a human-readable explanation of this error, including the available operation and failure details.
+
+Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.
 
 
 ## Higher-level service example

@@ -106,17 +106,123 @@ Pure. Conversion requires an exact whole number of nanoseconds. No rounding is p
 
 ## Instant and Duration
 
-`end.difference(start): Duration` subtracts two instants and returns a signed duration. `duration.as_nanoseconds(): Int` and `duration.as_seconds(): Rat` expose exact values.
+These value methods are pure.
 
-Duration methods are pure:
+### Instant.difference()
 
-- `add(right: Duration): Duration` and `subtract(right: Duration): Duration` perform exact arithmetic.
-- `scale(factor: Int): Duration` multiplies by a signed integer.
-- `is_less_than(right: Duration): Bool` compares durations.
-- `divide(divisor: Int): Result[Duration,DurationError]` rejects zero and results requiring fractional nanoseconds.
-- `ratio(right: Duration): Result[Rat,DurationError]` returns an exact ratio and rejects a zero right-hand duration.
+```panack
+pure difference(start: Instant): Duration
+```
 
-`DurationError` has `FractionalNanosecond` and `ZeroDurationDivisor`. Compatibility factories `from_nanoseconds` and `from_seconds` retain the behaviour of `nanoseconds` and `from_fractional_seconds`.
+**Parameters**
+
+- `start: Instant`: an instant from the same invocation.
+
+**Returns:** `Duration`, this instant minus `start`, including a negative result when this instant is earlier.
+
+### Duration.as_nanoseconds()
+
+```panack
+pure as_nanoseconds(): Int
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Int`, the exact signed number of nanoseconds.
+
+### Duration.as_seconds()
+
+```panack
+pure as_seconds(): Rat
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Rat`, the exact signed number of seconds, without rounding.
+
+### Duration.add()
+
+```panack
+pure add(right: Duration): Duration
+```
+
+**Parameters**
+
+- `right: Duration`: the duration to add.
+
+**Returns:** `Duration`, the exact sum.
+
+### Duration.subtract()
+
+```panack
+pure subtract(right: Duration): Duration
+```
+
+**Parameters**
+
+- `right: Duration`: the duration to subtract.
+
+**Returns:** `Duration`, this duration minus `right`.
+
+### Duration.scale()
+
+```panack
+pure scale(factor: Int): Duration
+```
+
+**Parameters**
+
+- `factor: Int`: a signed multiplier.
+
+**Returns:** `Duration`, this duration multiplied exactly by `factor`.
+
+### Duration.is_less_than()
+
+```panack
+pure is_less_than(right: Duration): Bool
+```
+
+**Parameters**
+
+- `right: Duration`: the duration to compare.
+
+**Returns:** `Bool`, true when this duration is smaller than `right`.
+
+### Duration.divide()
+
+```panack
+pure divide(divisor: Int): Result[Duration,DurationError]
+```
+
+**Parameters**
+
+- `divisor: Int`: a nonzero signed divisor.
+
+**Returns:** `Result[Duration,DurationError]`. `Ok` contains the exact quotient.
+
+**Errors:** `ZeroDurationDivisor` for zero; `FractionalNanosecond` when the quotient cannot be represented as whole nanoseconds. No rounding is performed.
+
+### Duration.ratio()
+
+```panack
+pure ratio(right: Duration): Result[Rat,DurationError]
+```
+
+**Parameters**
+
+- `right: Duration`: a nonzero duration.
+
+**Returns:** `Result[Rat,DurationError]`. `Ok` contains this duration divided by `right` as an exact rational number.
+
+**Errors:** `ZeroDurationDivisor` when `right` is zero.
+
+## DurationError
+
+`DurationError` has `FractionalNanosecond` and `ZeroDurationDivisor`. Compatibility factories `from_nanoseconds` and `from_seconds` retain the parameter and result types and behaviour of [nanoseconds](#nanoseconds) and [from_fractional_seconds](#from-fractional-seconds), respectively.
 
 ## SleepError
 
@@ -124,11 +230,25 @@ Duration methods are pure:
 record SleepError { duration: Duration, kind: SleepErrorKind, native: HostError }
 ```
 
-`duration` is the requested wait. Use `problem.kind` for control flow and `problem.render()` for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
+`duration` is the requested wait. Use `problem.kind` for control flow and [render](#sleeperror-render) for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
 
 ```panack
 enum SleepErrorKind { NegativeDuration, DurationTooLarge, TimerFailure, UnsupportedHost, OtherFailure }
 ```
+
+### SleepError.render()
+
+```panack
+pure render(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, a human-readable explanation of this error, including the available operation and failure details.
+
+Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.
 
 
 ## Example

@@ -230,7 +230,7 @@ enum FileKind { RegularFile, Directory, SymbolicLink, OtherFile }
 record FilesystemError { operation: FilesystemOperation, kind: FilesystemErrorKind, native: HostError }
 ```
 
-`operation` records the requested operation and its paths/bounds. Missing entries, permissions, existing destinations, wrong entry types and exceeded limits have distinct categories. Unknown host codes remain `OtherFailure`. Use `problem.kind` for control flow and `problem.render()` for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
+`operation` records the requested operation and its paths/bounds. Missing entries, permissions, existing destinations, wrong entry types and exceeded limits have distinct categories. Unknown host codes remain `OtherFailure`. Use `problem.kind` for control flow and [render](#filesystemerror-render) for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
 
 ```panack
 enum FilesystemErrorKind {
@@ -265,6 +265,20 @@ enum FilesystemErrorKind {
   OtherFailure
 }
 ```
+
+### FilesystemError.render()
+
+```panack
+pure render(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, a human-readable explanation of this error, including the available operation and failure details.
+
+Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.
 
 
 ## Example and compatibility

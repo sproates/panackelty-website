@@ -8,7 +8,7 @@
       "name": "STANDARD_LIBRARY.md",
       "route": "reference/standard-library",
       "title": "Standard library",
-      "intro": "Ordinary and async APIs, error handling and resource limits.",
+      "intro": "Find module references and guides, and choose ordinary or async imports.",
       "examples": [],
       "siteAuthored": true
     },

@@ -20,6 +20,14 @@
 <li class="toc-level-2"><a href="#from-native">from_native()</a></li>
 <li class="toc-level-2"><a href="#current">current()</a></li>
 <li class="toc-level-2"><a href="#path-methods">Path methods</a></li>
+<li class="toc-level-3"><a href="#join">join()</a></li>
+<li class="toc-level-3"><a href="#parent">parent()</a></li>
+<li class="toc-level-3"><a href="#filename">filename()</a></li>
+<li class="toc-level-3"><a href="#is-absolute">is_absolute()</a></li>
+<li class="toc-level-3"><a href="#native-bytes">native_bytes()</a></li>
+<li class="toc-level-3"><a href="#to-text">to_text()</a></li>
+<li class="toc-level-3"><a href="#display">display()</a></li>
+<li class="toc-level-2"><a href="#patherror">PathError</a></li>
 <li class="toc-level-2"><a href="#example">Example</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Construct and manipulate opaque filesystem paths without accessing the filesystem.</p>
 <h2 id="import">Import</h2>
@@ -49,16 +57,49 @@
 <p><strong>Returns:</strong> <code>Path</code>, the lexical current-directory path.</p>
 <p>Pure. This is not a host call resolving an absolute working directory.</p>
 <h2 id="path-methods">Path methods</h2>
-<p>All methods are pure.</p>
+<p>All methods are pure and operate on the path value without accessing the filesystem.</p>
+<h3 id="join">join()</h3>
+<pre><code class="language-panack">pure join(child: Path): Result[Path,PathError]</code></pre>
+<p><strong>Parameters</strong></p>
 <ul>
-<li><code>join(child: Path): Result[Path,PathError]</code> appends a relative child; an absolute child produces <code>AbsolutePathAppend</code>. This does not establish confinement.</li>
-<li><code>parent(): Path</code> returns the lexical parent, retaining the behaviour of the compatibility name <code>directory()</code>.</li>
-<li><code>filename(): Option[Path]</code> returns the final path component when there is one.</li>
-<li><code>is_absolute(): Bool</code> tests the path form.</li>
-<li><code>native_bytes(): Bytes</code> preserves the exact native representation.</li>
-<li><code>to_text(): Result[Str,PathError]</code> requires valid UTF-8; otherwise returns <code>PathNotUtf8</code>.</li>
-<li><code>display(): Str</code> provides text for diagnostics even when the path is not valid UTF-8. Do not use display text to reconstruct a native path.</li>
+<li><code>child: Path</code>: the relative path to append.</li>
 </ul>
+<p><strong>Returns:</strong> <code>Result[Path,PathError]</code>. <code>Ok</code> contains the joined path.</p>
+<p><strong>Errors:</strong> <code>AbsolutePathAppend</code> if the child is absolute. Joining does not establish filesystem confinement.</p>
+<h3 id="parent">parent()</h3>
+<pre><code class="language-panack">pure parent(): Path</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Path</code>, the lexical parent.</p>
+<p>The compatibility method <code>directory()</code> has the same signature and behaviour.</p>
+<h3 id="filename">filename()</h3>
+<pre><code class="language-panack">pure filename(): Option[Path]</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Option[Path]</code>. <code>Some</code> contains the final path component; <code>None</code> means there is no filename component.</p>
+<h3 id="is-absolute">is_absolute()</h3>
+<pre><code class="language-panack">pure is_absolute(): Bool</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Bool</code>, true when the path has an absolute form.</p>
+<h3 id="native-bytes">native_bytes()</h3>
+<pre><code class="language-panack">pure native_bytes(): Bytes</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Bytes</code>, the exact native representation, including bytes which are not valid UTF-8.</p>
+<h3 id="to-text">to_text()</h3>
+<pre><code class="language-panack">pure to_text(): Result[Str,PathError]</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Result[Str,PathError]</code>. <code>Ok</code> contains the path decoded as UTF-8.</p>
+<p><strong>Errors:</strong> <code>PathNotUtf8</code> if the native bytes are not valid UTF-8.</p>
+<h3 id="display">display()</h3>
+<pre><code class="language-panack">pure display(): Str</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Str</code>, diagnostic text even when the path is not valid UTF-8.</p>
+<p>Do not use display text to reconstruct a native path.</p>
+<h2 id="patherror">PathError</h2>
 <p><code>PathError</code> is <code>EmptyPath</code>, <code>PathContainsNul</code>, <code>PathNotUtf8</code> or <code>AbsolutePathAppend</code>. These are path-value failures, separate from <code>FilesystemError</code> returned by host operations.</p>
 <h2 id="example">Example</h2>
 <p><a href="../../playbook/async-stdlib/#complete-example-async-temporary-note">The temporary-file example</a> uses paths without treating them as strings.</p><p class="source-reference">Implementation: <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/src/stdlib/path.panack">view source on GitHub</a>.</p></article></div>

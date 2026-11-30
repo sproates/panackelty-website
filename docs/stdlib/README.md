@@ -3,8 +3,13 @@
 `snapshot.json` records the reviewed core revision and all public routes. The
 reference is self-contained: module pages must document imports, function
 signatures, each parameter, return values, behaviour, errors and relevant bounds
-and ownership. Ordinary and async forms belong together. Link to other website
-reference entries and complete examples; GitHub is an optional implementation
+and ownership. Value methods and error-rendering methods use the same entry
+format as module functions. Ordinary and async forms belong together.
+The standard-library index owns module
+navigation and shared import/error guidance; detailed API contracts belong on
+the module pages. Avoid maintaining shortened copies of those contracts in the
+index. Link to other website reference entries and complete examples;
+GitHub is an optional implementation
 reference, never a substitute for API documentation.
 
 The twenty `API_*.md` module pages, standard-library index, practical walkthrough,

@@ -23,6 +23,7 @@
 <li class="toc-level-2"><a href="#read-chunk">read_chunk()</a></li>
 <li class="toc-level-2"><a href="#server-limits-and-results">Server limits and results</a></li>
 <li class="toc-level-2"><a href="#tcperror">TcpError</a></li>
+<li class="toc-level-3"><a href="#tcperror-render">TcpError.render()</a></li>
 <li class="toc-level-2"><a href="#higher-level-service-example">Higher-level service example</a></li></ul></nav>
 <article class="capabilities-content http-docs-content"><p><a href="../standard-library/">All standard library modules</a></p><p>Exchange bytes or serve bounded and continuous TCP clients through async callbacks.</p>
 <h2 id="import">Import</h2>
@@ -112,8 +113,14 @@ record TcpServiceSummary { accepted: Nat, succeeded: Nat, failed: Nat }</code></
 <p>The summary counts accepted, successful and failed clients.</p>
 <h2 id="tcperror">TcpError</h2>
 <pre><code class="language-panack">record TcpError { operation: TcpOperation, kind: TcpErrorKind, native: Str }</code></pre>
-<p><code>native</code> is the preserved runtime/callback text. No errno is invented and no request or response contents are retained. Use <code>problem.kind</code> for control flow and <code>problem.render()</code> for a human-readable explanation. The <code>native</code> field preserves the original failure. Host-backed native errors contain <code>operation: Str</code>, <code>code: Str</code> and <code>native_code: Nat</code>; a zero native number means no host error number was supplied.</p>
+<p><code>native</code> is the preserved runtime/callback text. No errno is invented and no request or response contents are retained. Use <code>problem.kind</code> for control flow and <a href="../../reference/stdlib-tcp/#tcperror-render">render</a> for a human-readable explanation.</p>
 <pre><code class="language-panack">enum TcpErrorKind { InvalidArguments, InvalidAddress, TimedOut, ConnectFailed, SocketFailed, BindFailed, ListenFailed, AcceptFailed, ReadFailed, WriteFailed, ShutdownFailed, PeerClosed, ResponseLimitExceeded, RequestLimitExceeded, ClockFailed, PollFailed, Unavailable, InvalidDuration, ClientFailure, ServiceOrCallbackFailure, OtherFailure }</code></pre>
+<h3 id="tcperror-render">TcpError.render()</h3>
+<pre><code class="language-panack">pure render(): Str</code></pre>
+<p><strong>Parameters</strong></p>
+<p>None.</p>
+<p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation of this error, including the available operation and failure details.</p>
+<p>Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.</p>
 <h2 id="higher-level-service-example">Higher-level service example</h2>
 <p><a href="../../playbook/async-stdlib/#complete-example-http-uptime-service">The HTTP uptime service</a> uses the HTTP package built on this transport.</p><p class="source-reference">Implementation: <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/src/stdlib/network/tcp/async.panack">view source on GitHub</a>.</p></article></div>
 <!-- SITE_CLOSING -->

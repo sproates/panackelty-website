@@ -100,13 +100,27 @@ Writes the text to standard error and adds a newline. The async form is awaited.
 record ConsoleError { operation: ConsoleOperation, kind: ConsoleErrorKind, native: HostError }
 ```
 
-`operation` distinguishes reading (including the limit), stdout writes and stderr writes. The error does not retain the output text. Use `problem.kind` for control flow and `problem.render()` for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
+`operation` distinguishes reading (including the limit), stdout writes and stderr writes. The error does not retain the output text. Use `problem.kind` for control flow and [render](#consoleerror-render) for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
 
 ```panack
 enum ConsoleErrorKind {
   InvalidReadLimit, OutputTooLarge, ReadBusy, IOFailure, ResourceLimit, UnsupportedHost, OtherFailure
 }
 ```
+
+### ConsoleError.render()
+
+```panack
+pure render(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, a human-readable explanation of this error, including the available operation and failure details.
+
+Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.
 
 
 ## Example

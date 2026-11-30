@@ -99,7 +99,7 @@ record ProcessError {
 }
 ```
 
-The record preserves executable, directory and bounds, but excludes arguments, environment and input/output contents. Use `problem.kind` for control flow and `problem.render()` for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
+The record preserves executable, directory and bounds, but excludes arguments, environment and input/output contents. Use `problem.kind` for control flow and [render](#processerror-render) for a human-readable explanation. The `native` field preserves the original failure. Host-backed native errors contain `operation: Str`, `code: Str` and `native_code: Nat`; a zero native number means no host error number was supplied.
 
 ```panack
 enum ProcessErrorKind {
@@ -108,6 +108,20 @@ enum ProcessErrorKind {
   HostFailure, UnsupportedHost, OtherFailure
 }
 ```
+
+### ProcessError.render()
+
+```panack
+pure render(): Str
+```
+
+**Parameters**
+
+None.
+
+**Returns:** `Str`, a human-readable explanation of this error, including the available operation and failure details.
+
+Pure. Use the structured error fields for control flow; the wording is diagnostic text and must not be parsed.
 
 
 ## Example
