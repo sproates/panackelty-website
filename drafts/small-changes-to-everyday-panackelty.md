@@ -1,5 +1,5 @@
 ---
-title: Small changes to everyday Panackelty
+title: Ergonomic Panackelty
 summary: Recovering from invalid input, unpacking records, naming arguments and writing strings with the ergonomics planned for alpha.17.
 status: draft
 tags:
