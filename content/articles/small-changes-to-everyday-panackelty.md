@@ -1,7 +1,9 @@
 ---
 title: Ergonomic Panackelty
 summary: Recovering from invalid input, unpacking records, naming arguments and writing strings with the ergonomics planned for alpha.17.
-status: draft
+status: published
+date: 2026-12-04
+publishedAt: 2026-12-04T15:36:45.240Z
 tags:
   - language design
   - ergonomics
