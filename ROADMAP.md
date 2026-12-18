@@ -1,5 +1,23 @@
 # Website roadmap
 
+## HTML and crawler documentation for alpha.17
+
+Seven full reference/playbook pages are prepared in `docs/html-crawl`, copied from
+reviewed core Markdown with revision and hash provenance. The existing stdlib
+renderer and HTTP layout provide tables, code, navigation and local cross-links.
+`scripts/html_crawl_docs.cjs` renders only into an existing review build; the
+pages are deliberately absent from production assembly.
+
+Publication is held until alpha.17 has been released. The pages use final release
+prose, without preview/unreleased notices. Release integration must register the
+routes in production assembly, navigation and page checks, review installation
+guidance against the released package contents, obtain website approval and
+verify the deployed pages. No article or release pin changes are included.
+
+Focused tests cover snapshot tampering, routes, code preservation, tables, local
+anchors and production isolation. All seven pages have been checked at 390px and
+1440px widths; core API documentation and website rendering have independent review.
+
 ## Completed: alpha.16 promotion and documentation
 
 Published 28 November 2026. PR #77 delivered the standard-library API reference

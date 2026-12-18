@@ -74,5 +74,5 @@ function render(doc) {
 `;
 }
 function run(check=false){for(const doc of metadata.documents){const file=path.join(root,'site',doc.route,'index.html'),html=render(doc);if(check){if(fs.readFileSync(file,'utf8')!==html)throw new Error('Regenerate '+doc.route);}else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,html);}}}
-module.exports={run,render,documents:metadata.documents};
+module.exports={run,render,renderMarkdown,headings,documents:metadata.documents};
 if(require.main===module)run(process.argv.includes('--check'));

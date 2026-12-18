@@ -1,0 +1,78 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {documents,readSnapshot,rewrite,render,preview}=require('../scripts/html_crawl_docs.cjs');
+const directory=path.resolve(__dirname,'../docs/html-crawl');
+const home=fs.readFileSync(path.resolve(__dirname,'../site/index.html'),'utf8');
+const decode=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+
+test('all seven complete references and playbooks render with code, tables and valid local anchors',()=>{
+  const {metadata,sources}=readSnapshot();
+  const pages=new Map(documents.map(d=>['/'+d.route+'/',render(d,metadata,sources,home)]));
+  assert.equal(pages.size,7);
+  for(const doc of documents){
+    const html=pages.get('/'+doc.route+'/');
+    assert.doesNotMatch(html,/preview|unreleased|local draft|Prepared for alpha/i);
+    assert.doesNotMatch(html,/rel="canonical"|property="og:url"|SITE_HEADER|SITE_FOOTER|<p>\|/);
+    const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(new Set(ids).size,ids.length,doc.route+' duplicate id');
+    for(const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert(ids.includes(id),doc.route+': '+id);
+    for(const [,route,anchor] of html.matchAll(/href="(\/(?:reference|playbook)\/[^"#]+)(?:#([^"]+))?"/g)){
+      if(pages.has(route) && anchor) assert(pages.get(route).includes(`id="${anchor}"`),route+'#'+anchor);
+    }
+    const blocks=[...html.matchAll(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/g)].map(m=>decode(m[1]).trimEnd());
+    for(const [,source] of sources[doc.source].matchAll(/```[^\n]*\n([\s\S]*?)\n```/g)) assert(blocks.includes(source.trimEnd()),doc.route+' changed code');
+    assert(html.includes('capabilities-toc'));
+  }
+  assert.match(pages.get('/reference/html/'),/<table><thead>/);
+  assert.match(pages.get('/reference/crawl-policies/'),/get_identified/);
+  assert.match(pages.get('/playbook/crawl/'),/async main/);
+});
+
+test('snapshot rejects changed content, route metadata and missing document inventory',()=>{
+  const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'html-crawl-docs-'));
+  try{
+    fs.cpSync(directory,temporary,{recursive:true});
+    readSnapshot(temporary);
+    const file=path.join(temporary,documents[0].name);
+    fs.appendFileSync(file,'Changed');
+    assert.throws(()=>readSnapshot(temporary),/hash mismatch/);
+    fs.copyFileSync(path.join(directory,documents[0].name),file);
+    const manifest=path.join(temporary,'snapshot.json');
+    const metadata=JSON.parse(fs.readFileSync(manifest,'utf8'));
+    metadata.documents[0].route='reference/wrong';
+    fs.writeFileSync(manifest,JSON.stringify(metadata));
+    assert.throws(()=>readSnapshot(temporary),/route mismatch/);
+    delete metadata.documents;
+    fs.writeFileSync(manifest,JSON.stringify(metadata));
+    assert.throws(()=>readSnapshot(temporary),/Invalid HTML/);
+  } finally {fs.rmSync(temporary,{recursive:true,force:true});}
+});
+
+test('core links become local references, code stays literal, and unknown anchors fail',()=>{
+  const {metadata,sources}=readSnapshot();
+  const doc=documents[0];
+  assert.equal(rewrite(doc,'[crawler](crawl.md)',metadata,sources),'[crawler](/reference/crawl/)');
+  assert.equal(rewrite(doc,'[crawler](https://github.com/sproates/panackelty/blob/next/docs/reference/crawl.md)',metadata,sources),'[crawler](/reference/crawl/)');
+  const code='```text\n[not a link](crawl.md)\n```';
+  assert.equal(rewrite(doc,code,metadata,sources),code);
+  assert.throws(()=>rewrite(doc,'[bad](crawl.md#absent-heading)',metadata,sources),/Unknown documentation anchor/);
+});
+
+test('review sharing metadata uses the supplied LAN origin without a visible release notice',()=>{
+  const {metadata,sources}=readSnapshot();
+  const html=render(documents[0],metadata,sources,home,'http://10.0.0.9:4187');
+  assert.match(html,/<link rel="canonical" href="http:\/\/10\.0\.0\.9:4187\/reference\/html\/">/);
+  assert.match(html,/<meta property="og:url" content="http:\/\/10\.0\.0\.9:4187\/reference\/html\/">/);
+  assert.doesNotMatch(html,/preview|unreleased|local draft/i);
+});
+
+test('rendering is held outside production assembly',()=>{
+  assert.throws(()=>preview('site'),/existing build/);
+  assert.throws(()=>preview('build/nonexistent-html-crawl-test'),/existing build/);
+  const assembly=fs.readFileSync(path.resolve(__dirname,'../scripts/assemble_site.sh'),'utf8');
+  assert.doesNotMatch(assembly,/html_crawl_docs|docs\/html-crawl/);
+  for(const doc of documents) assert(!fs.existsSync(path.resolve(__dirname,'../site',doc.route)),doc.route+' entered production');
+});

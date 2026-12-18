@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "repository": "sproates/panackelty",
+  "revision": "613aa957123b5d0e810bb70cdcfbdb0c567764dc",
+  "dirty": false,
+  "release": "alpha.17",
+  "publication": "held-until-release",
+  "documents": [
+    {
+      "source": "docs/reference/html.md",
+      "route": "reference/html",
+      "title": "HTML reference",
+      "intro": "Parsing, selectors, opaque values and diagnostics.",
+      "name": "html.md",
+      "sha256": "fa1e7980d4758c6c772a40237370a55c467696f0828ff6e53ff7097a90ff1ac5"
+    },
+    {
+      "source": "docs/reference/crawl.md",
+      "route": "reference/crawl",
+      "title": "Crawler reference",
+      "intro": "Typed handlers, routes, delivery and finalisation.",
+      "name": "crawl.md",
+      "sha256": "64253e04a9dbfdd90b93fedf54bd9e1b1a7b8e53e8a4d4b90851f21f48c83f3e"
+    },
+    {
+      "source": "docs/reference/crawl-policies.md",
+      "route": "reference/crawl-policies",
+      "title": "Crawl fetch and policies",
+      "intro": "Redirects, robots, pacing, retries and origin scopes.",
+      "name": "crawl-policies.md",
+      "sha256": "9a13aca616411394eec61a0d1e9835b4ba04487ad55c33f83471fabfeb2245fe"
+    },
+    {
+      "source": "docs/reference/crawl-report.md",
+      "route": "reference/crawl-report",
+      "title": "Crawl reports",
+      "intro": "Terminal outcomes, accounting and partial success.",
+      "name": "crawl-report.md",
+      "sha256": "aba4001d797abdbf069a5171f16dec4e0050aecdd4e2f27dd27f323225e99bfd"
+    },
+    {
+      "source": "docs/reference/crawl-frontier.md",
+      "route": "reference/crawl-frontier",
+      "title": "Crawl frontier",
+      "intro": "Pure same-origin FIFO admission and deduplication.",
+      "name": "crawl-frontier.md",
+      "sha256": "d6d08bdde541c9ae84dcd996005882fb1ebe0e28ea1ff4de75c045f482669ee7"
+    },
+    {
+      "source": "docs/guides/HTML_PLAYBOOK.md",
+      "route": "playbook/html",
+      "title": "HTML extraction playbook",
+      "intro": "Extract products and nested sections from saved HTML.",
+      "name": "HTML_PLAYBOOK.md",
+      "sha256": "fa7f29df9583ea4a32bc3bcb69cf1dcf3da525152e3b2b8029c6dacd44b7982b"
+    },
+    {
+      "source": "docs/guides/CRAWL_PLAYBOOK.md",
+      "route": "playbook/crawl",
+      "title": "Crawler playbook",
+      "intro": "Run a concurrent catalogue crawl and export JSON Lines.",
+      "name": "CRAWL_PLAYBOOK.md",
+      "sha256": "89443fea00ef13143f35e7d3eca7eef4abde00312519b460d0c3bcd83e4c7174"
+    }
+  ]
+}
