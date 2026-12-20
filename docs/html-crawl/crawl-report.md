@@ -1,39 +1,16 @@
-# Crawl report reference
-
-Use these alpha.17 pure readers to distinguish
-successful execution from partial output and failure. See [execution](crawl.md)
-and the [crawler playbook](../guides/CRAWL_PLAYBOOK.md).
+# Crawl reports
 
 ```panack
 import crawl/report as reports
 ```
 
-An `Ok(report)` result from the crawler means a report was returned, not that the
-crawl succeeded. The records are opaque; access them through the functions below.
-The native run supplies actual observations. Pure constructors accept caller
-observations and do not authenticate them.
+`Report` and `ScheduleReport` are opaque immutable values. An `Ok` returned by a
+crawl operation means it produced a report; it does not mean every page or write
+succeeded. The [crawler guide](../guides/CRAWLING.md#failures-and-partial-output)
+shows how to inspect failures without discarding output already written.
 
-## Outcome types
-
-| Type | Variants/fields | Meaning |
-| --- | --- | --- |
-| `HandlerOutcome` | `Completed`, `Failed(Str)`, `Trapped(Str)`, `Cancelled` | Returned success/error, runtime trap/exit diagnostic, or cancellation |
-| `StopReason` | `NoneRequested`, `Requested`, `Deadline`, `LimitReached`, `HandlerFailure`, `SinkFailure` | First stop reason; later outcomes remain separately visible |
-| `SinkOutcome` | `Finalised`, `FinalisationFailed(Str)`, `Unfinished` | Finaliser result, not individual item durability |
-| `Delivery` | `accepted: Nat`, `acknowledged: Nat`, `rejected: Nat`, `failed: Nat`, `unknown: Nat` | Terminal disposition of accepted items |
-| `ReportProblem` | `UnaccountedItems(Nat, Nat)` | Accepted count and sum of accounted outcomes differ |
-| `Report` | Opaque single-invocation report | Read with handler/stop/delivery/sink/complete |
-| `ScheduleReport` | Opaque whole-schedule report | Read with pages/offered/problem/drained/schedule_sink/schedule_complete |
-
-An acknowledged item received sink `Ok(())` under that sink's contract. Rejected
-items were accepted into the queue but stopped before sink submission. Failed
-means known failed delivery, including a sink callback that could not start.
-Unknown means external effects cannot be determined safely: a started callback
-returning `Error`, trapping or being cancelled is conservatively unknown.
-A sink error after a callback starts is not proof
-that nothing was written. Admission failures before acceptance are not added to
-these counters. Do not replay uncertain writes without an application-level
-idempotency policy.
+All functions on this page are pure. Fragments assume existing `report` or
+`schedule` values from [crawl/run](crawl.md).
 
 ## handler
 
@@ -41,15 +18,9 @@ idempotency policy.
 pure handler(report: Report): HandlerOutcome
 ```
 
-**Parameters:** `report` is the single-page report to inspect.
-
-**Returns:** The handler’s returned success, returned error, trap or cancellation. This alone does not establish successful delivery or finalisation.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.handler(report)
-```
+**Parameter:** `report`, one page invocation. **Returns:** its handler's terminal
+outcome, independent of sink success. **Errors:** none.
+Example: `outcome = reports.handler(report)`.
 
 ## stop_reason
 
@@ -57,15 +28,9 @@ value = reports.handler(report)
 pure stop_reason(report: Report): StopReason
 ```
 
-**Parameters:** `report` is the single-page report to inspect.
-
-**Returns:** The first stop reason. Later failures do not overwrite it.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.stop_reason(report)
-```
+**Parameter:** `report`, one page invocation. **Returns:** the first recorded stop
+reason; a later finalisation failure does not replace it. **Errors:** none.
+Example: `reason = reports.stop_reason(report)`.
 
 ## delivery
 
@@ -73,15 +38,9 @@ value = reports.stop_reason(report)
 pure delivery(report: Report): Delivery
 ```
 
-**Parameters:** `report` is the single-page report to inspect.
-
-**Returns:** The accepted-item counters. Admission refusals are not accepted items.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.delivery(report)
-```
+**Parameter:** `report`, one page invocation. **Returns:** terminal accounting
+for accepted items, including uncertain external effects. **Errors:** none.
+Example: `written = reports.delivery(report).acknowledged`.
 
 ## sink
 
@@ -89,15 +48,10 @@ value = reports.delivery(report)
 pure sink(report: Report): SinkOutcome
 ```
 
-**Parameters:** `report` is the single-page report to inspect.
-
-**Returns:** Finalisation success, failure or unfinished state.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.sink(report)
-```
+**Parameter:** `report`, one page invocation. **Returns:** finalisation outcome.
+For a group/schedule the shared outcome appears on each page; it does not imply
+one finaliser call per page. **Errors:** none.
+Example: `finalisation = reports.sink(report)`.
 
 ## complete
 
@@ -105,14 +59,29 @@ value = reports.sink(report)
 pure complete(report: Report): Bool
 ```
 
-**Parameters:** `report` is the single-page report to inspect.
+**Parameter:** `report`, one page invocation. **Returns:** true only for a
+completed handler, no stop, successful finalisation and no rejected, failed or
+unknown accepted items. An empty successful invocation can be complete.
+This establishes neither website coverage nor storage durability.
+**Errors:** none. Example: `successful = reports.complete(report)`.
 
-**Returns:** True only for a completed handler, no stop request, finalised sink and zero rejected/failed/unknown items. An empty successful invocation can be complete. It does not promise whole-site coverage or durable external storage.
-
-**Errors:** none; this reads immutable report data.
+## terminal
 
 ```panack
-value = reports.complete(report)
+pure terminal(handler: HandlerOutcome, stop: StopReason,
+  delivery: Delivery, sink: SinkOutcome): Result[Report,ReportProblem]
+```
+
+**Parameters:** caller-supplied handler/stop outcomes, accepted-item accounting
+and finalisation result. **Returns:** a terminal report when accounting balances.
+**Errors:** `UnaccountedItems(accepted, accounted)` if accepted differs from the
+sum of acknowledged, rejected, failed and unknown items. This validates arithmetic,
+not authenticity or success; ordinary callers should use runtime reports.
+
+```panack
+empty <- reports.terminal(reports.HandlerOutcome.Completed(),
+  reports.StopReason.NoneRequested(), reports.Delivery(0,0,0,0,0),
+  reports.SinkOutcome.Finalised())
 ```
 
 ## pages
@@ -121,15 +90,10 @@ value = reports.complete(report)
 pure pages(report: ScheduleReport): [Report]
 ```
 
-**Parameters:** `report` is the whole-schedule report to inspect.
-
-**Returns:** Terminal page reports in admission order, not item-delivery order.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.pages(report)
-```
+**Parameter:** a schedule report. **Returns:** page reports in admission order.
+An empty array can represent a drained empty schedule or an early failure;
+inspect `problem` and `schedule_complete`. **Errors:** none.
+Example: `for page in reports.pages(schedule) { success = reports.complete(page) }`.
 
 ## offered
 
@@ -137,15 +101,9 @@ value = reports.pages(report)
 pure offered(report: ScheduleReport): Nat
 ```
 
-**Parameters:** `report` is the whole-schedule report to inspect.
-
-**Returns:** Contexts offered to the scheduler. The final request-limit probe can consume one extra context without admitting it.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.offered(report)
-```
+**Parameter:** a schedule report. **Returns:** contexts offered by the provider.
+At the request limit an extra `Some` can be consumed but not admitted, so this
+can exceed page count. **Errors:** none. Example: `count = reports.offered(schedule)`.
 
 ## problem
 
@@ -153,15 +111,9 @@ value = reports.offered(report)
 pure problem(report: ScheduleReport): Option[Str]
 ```
 
-**Parameters:** `report` is the whole-schedule report to inspect.
-
-**Returns:** A scheduling/provider problem, or None. Inspect page reports too: a missing scheduling problem alone does not prove success.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.problem(report)
-```
+**Parameter:** a schedule report. **Returns:** provider/admission/scheduling
+failure text or `None`. It does not replace page-level diagnostics.
+**Errors:** none. Example: `Some(message) <- reports.problem(schedule) { print(message) }`.
 
 ## drained
 
@@ -169,15 +121,9 @@ value = reports.problem(report)
 pure drained(report: ScheduleReport): Bool
 ```
 
-**Parameters:** `report` is the whole-schedule report to inspect.
-
-**Returns:** Whether the provider/frontier drained. This is scheduling state, not proof that the whole website was explored.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.drained(report)
-```
+**Parameter:** a schedule report. **Returns:** whether the provider was empty
+with no active pages. This is not a claim that an entire website was visited.
+**Errors:** none. Example: `empty = reports.drained(schedule)`.
 
 ## schedule_sink
 
@@ -185,15 +131,9 @@ value = reports.drained(report)
 pure schedule_sink(report: ScheduleReport): SinkOutcome
 ```
 
-**Parameters:** `report` is the whole-schedule report to inspect.
-
-**Returns:** The one shared finalisation outcome for the schedule.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.schedule_sink(report)
-```
+**Parameter:** a schedule report. **Returns:** the single shared finalisation
+outcome, even when there were no pages. **Errors:** none.
+Example: `finished = reports.schedule_sink(schedule)`.
 
 ## schedule_complete
 
@@ -201,45 +141,10 @@ value = reports.schedule_sink(report)
 pure schedule_complete(report: ScheduleReport): Bool
 ```
 
-**Parameters:** `report` is the whole-schedule report to inspect.
-
-**Returns:** True only when drained, with no scheduling problem, a finalised shared sink and every page complete. An empty, successfully drained schedule can be complete.
-
-**Errors:** none; this reads immutable report data.
-
-```panack
-value = reports.schedule_complete(report)
-```
-
-## terminal
-
-```panack
-pure terminal(handler: HandlerOutcome, stop: StopReason,
-  delivery: Delivery, sink: SinkOutcome): Result[Report, ReportProblem]
-```
-
-**Parameters**
-
-- `handler`: observed handler outcome.
-- `stop`: first observed stop reason.
-- `delivery`: accepted count and all terminal item dispositions.
-- `sink`: observed finalisation outcome.
-
-**Returns:** a report when
-`accepted == acknowledged + rejected + failed + unknown`. It does not require
-the report to describe success.
-
-**Errors:** `UnaccountedItems(accepted, accounted)` for missing or excess accounting.
-Resolve outstanding items first; preserve unknown effects rather than guessing.
-
-```panack
-report <- reports.terminal(reports.HandlerOutcome.Completed(),
-  reports.StopReason.NoneRequested(), reports.Delivery(1, 1, 0, 0, 0),
-  reports.SinkOutcome.Finalised())
-```
-
-This is useful for adapters/tests. It is not a way to convert uncertain external
-work into verified success.
+**Parameter:** a schedule report. **Returns:** true when drained, without a
+schedule problem, with successful shared finalisation and every page complete.
+It does not inspect a caller's separate frontier closure or dispatch ledger.
+**Errors:** none. Example: `ok = reports.schedule_complete(schedule)`.
 
 ## terminal_schedule
 
@@ -248,30 +153,31 @@ pure terminal_schedule(pages: [Report], offered: Nat, problem: Option[Str],
   drained: Bool, sink: SinkOutcome): ScheduleReport
 ```
 
-**Parameters**
-
-- `pages`: terminal reports, supplied in admission order.
-- `offered`: number of offered contexts, including any unadmitted limit probe.
-- `problem`: provider/scheduling error, or `None()`.
-- `drained`: whether the frontier/provider was drained.
-- `sink`: shared finalisation outcome.
-
-**Returns:** a schedule report recording these observations. This constructor
-does not validate consistency between them or authenticate their provenance.
-
-**Errors:** none.
+**Parameters:** admission-ordered pages, offered count, optional scheduler
+problem, drainage observation and shared finalisation outcome.
+**Returns:** a report recording those caller-supplied observations.
+**Errors:** none; unlike `terminal`, this constructor does not validate accounting
+or provenance. It cannot authenticate runtime execution.
 
 ```panack
-summary = reports.terminal_schedule([report], 1, None(), true,
+empty_schedule = reports.terminal_schedule([], 0, None(), true,
   reports.SinkOutcome.Finalised())
 ```
 
-## Partial success
+## Outcome types
 
-A handler can be `Completed` with every item acknowledged while
-`complete(report)` is false because shared finalisation failed. Likewise,
-earlier pages and records remain visible when a later page fails. Check the
-whole-schedule predicate, then inspect scheduling, page and finalisation details.
-The [catalogue application](../../examples/html/crawl_catalogue/README.md) keeps
-successful JSON Lines on stdout, writes failure details on stderr and exits nonzero
-for an incomplete crawl.
+| Type | Variants and meaning |
+| --- | --- |
+| `HandlerOutcome` | `Completed`: returned success; `Failed(Str)`: returned error; `Trapped(Str)`: runtime failure/exit; `Cancelled`: cancelled handler |
+| `StopReason` | `NoneRequested`, `Requested`, `Deadline`, `LimitReached`, `HandlerFailure`, `SinkFailure` |
+| `SinkOutcome` | `Finalised`, `FinalisationFailed(Str)`, `Unfinished` |
+| `ReportProblem` | `UnaccountedItems(Nat,Nat)`: accepted count and accounted count |
+
+Enum constructors use parentheses, for example `reports.StopReason.Deadline()`.
+`Delivery { accepted: Nat, acknowledged: Nat, rejected: Nat, failed: Nat,
+unknown: Nat }` describes accepted items only. Admission refusals are not accepted
+items. `acknowledged` means sink success; `rejected` means queued work rejected
+before submission; `failed` is a definite failure with no write; `unknown` means
+external write effects are uncertain after submission.
+Do not turn `unknown` into success or blindly replay it. See the execution
+[delivery contract](crawl.md#callbacks-and-delivery) for the callback boundary.

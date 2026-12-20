@@ -2,7 +2,7 @@
 
 ## HTML and crawler documentation for alpha.17
 
-Seven full reference/playbook pages are prepared in `docs/html-crawl`, copied from
+Nine full reference/playbook pages are prepared in `docs/html-crawl`, copied from
 reviewed core Markdown with revision and hash provenance. The existing stdlib
 renderer and HTTP layout provide tables, code, navigation and local cross-links.
 `scripts/html_crawl_docs.cjs` renders only into an existing review build; the
@@ -15,8 +15,12 @@ guidance against the released package contents, obtain website approval and
 verify the deployed pages. No article or release pin changes are included.
 
 Focused tests cover snapshot tampering, routes, code preservation, tables, local
-anchors and production isolation. All seven pages have been checked at 390px and
-1440px widths; core API documentation and website rendering have independent review.
+anchors and production isolation. The refreshed snapshot follows core PR #934,
+including complete API entries, HTTP dependencies and two practical guides.
+All nine pages pass browser layout checks at 390px and 1440px widths; 457 rendered
+links and anchors resolve. Independent review corrections remove internal example
+markers from prose and check relative cross-page anchors. Core example acceptance
+is recorded in PR #934; website publication and owner preview review remain open.
 
 ## Completed: alpha.16 promotion and documentation
 

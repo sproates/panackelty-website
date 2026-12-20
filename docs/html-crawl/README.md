@@ -1,6 +1,6 @@
 # HTML and crawler documentation
 
-These seven pages are a complete snapshot of the core references and playbooks,
+These nine pages are a complete snapshot of the core references and playbooks,
 rendered with the existing standard-library Markdown renderer and HTTP layouts.
 Edit the canonical core pages first; do not maintain a second API description here.
 `snapshot.json` records the source revision, document hashes and routes.
@@ -31,7 +31,7 @@ node scripts/html_crawl_docs.cjs --preview build/html-crawl-review --origin http
 panack-http-server --root build/html-crawl-review --host 0.0.0.0 --port 4187 --no-cache --noindex
 ```
 
-Open `/reference/html/` or `/playbook/crawl/`; all seven pages link to each
+Open `/reference/html/` or `/playbook/crawl/`; all nine pages link to each
 other. The API index in this artifact also links to them. Website-local links
 replace core reference links; other source links retain the pinned core revision.
 Code blocks are preserved verbatim. The checks cover snapshot tampering, route

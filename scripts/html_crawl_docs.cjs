@@ -10,11 +10,13 @@ const directory = path.join(root, 'docs/html-crawl');
 const documents = [
   ['docs/reference/html.md','reference/html','HTML reference','Parsing, selectors, opaque values and diagnostics.'],
   ['docs/reference/crawl.md','reference/crawl','Crawler reference','Typed handlers, routes, delivery and finalisation.'],
-  ['docs/reference/crawl-policies.md','reference/crawl-policies','Crawl fetch and policies','Redirects, robots, pacing, retries and origin scopes.'],
+  ['docs/reference/crawl-policy.md','reference/crawl-policies','Crawl fetch and policies','Redirects, robots, pacing, retries and origin scopes.'],
   ['docs/reference/crawl-report.md','reference/crawl-report','Crawl reports','Terminal outcomes, accounting and partial success.'],
   ['docs/reference/crawl-frontier.md','reference/crawl-frontier','Crawl frontier','Pure same-origin FIFO admission and deduplication.'],
-  ['docs/guides/HTML_PLAYBOOK.md','playbook/html','HTML extraction playbook','Extract products and nested sections from saved HTML.'],
-  ['docs/guides/CRAWL_PLAYBOOK.md','playbook/crawl','Crawler playbook','Run a concurrent catalogue crawl and export JSON Lines.'],
+  ['docs/reference/http-url.md','reference/http-url','HTTP URL reference','Parse, normalise and resolve supported HTTP URLs.'],
+  ['docs/reference/http-client.md','reference/http-client','HTTP client reference','Fetch pages with explicit limits and diagnostic errors.'],
+  ['docs/guides/HTML_EXTRACTION.md','playbook/html','HTML extraction playbook','Extract products and nested sections from saved HTML.'],
+  ['docs/guides/CRAWLING.md','playbook/crawl','Crawler playbook','Run a concurrent catalogue crawl and export JSON Lines.'],
 ].map(([source,route,title,intro])=>({source,route,title,intro,name:path.posix.basename(source)}));
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const escape = text => text.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -64,7 +66,9 @@ function rewrite(doc,text,metadata,sources) {
   })).join('');
 }
 function render(doc,metadata,sources,home,origin) {
-  const source=rewrite(doc,sources[doc.source].replace(/^# [^\n]+\n/,''),metadata,sources);
+  // Core acceptance markers are metadata, but fenced examples remain literal.
+  const prose=sources[doc.source].split(/(```[\s\S]*?```)/g).map(part=>part.startsWith('```')?part:part.replace(/^<!-- (?:example:[a-z0-9-]+|end-example) -->\s*$/gm,'')).join('');
+  const source=rewrite(doc,prose.replace(/^# [^\n]+\n/,''),metadata,sources);
   const toc=headings(source).map(h=>`<li class="toc-level-${h.level}"><a href="#${h.id}">${escape(h.text)}</a></li>`).join('\n');
   const navigation=documents.map(d=>`<a href="../../${d.route}/"${doc.route===d.route?' aria-current="page"':''}>${escape(d.title)}</a>`).join(' · ');
   const html=`<!doctype html>

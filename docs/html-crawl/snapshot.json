@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repository": "sproates/panackelty",
-  "revision": "613aa957123b5d0e810bb70cdcfbdb0c567764dc",
+  "revision": "cbe0425c79f6783728bdb265f3c58e2b72b569e0",
   "dirty": false,
   "release": "alpha.17",
   "publication": "held-until-release",
@@ -12,7 +12,7 @@
       "title": "HTML reference",
       "intro": "Parsing, selectors, opaque values and diagnostics.",
       "name": "html.md",
-      "sha256": "fa1e7980d4758c6c772a40237370a55c467696f0828ff6e53ff7097a90ff1ac5"
+      "sha256": "3038f14745eb143c127f875823bba984ab07f25cb7b2b66bc6b1ce199171bb9a"
     },
     {
       "source": "docs/reference/crawl.md",
@@ -20,15 +20,15 @@
       "title": "Crawler reference",
       "intro": "Typed handlers, routes, delivery and finalisation.",
       "name": "crawl.md",
-      "sha256": "64253e04a9dbfdd90b93fedf54bd9e1b1a7b8e53e8a4d4b90851f21f48c83f3e"
+      "sha256": "b5c5faa931ed9331740e2ac9a7cc642d7944ae0206ce8b57509c21f7f5aef98d"
     },
     {
-      "source": "docs/reference/crawl-policies.md",
+      "source": "docs/reference/crawl-policy.md",
       "route": "reference/crawl-policies",
       "title": "Crawl fetch and policies",
       "intro": "Redirects, robots, pacing, retries and origin scopes.",
-      "name": "crawl-policies.md",
-      "sha256": "9a13aca616411394eec61a0d1e9835b4ba04487ad55c33f83471fabfeb2245fe"
+      "name": "crawl-policy.md",
+      "sha256": "6c03b5e91706a43f1b7b7ff662b7ecc973eaaa62c730347f185a7138153a94d1"
     },
     {
       "source": "docs/reference/crawl-report.md",
@@ -36,7 +36,7 @@
       "title": "Crawl reports",
       "intro": "Terminal outcomes, accounting and partial success.",
       "name": "crawl-report.md",
-      "sha256": "aba4001d797abdbf069a5171f16dec4e0050aecdd4e2f27dd27f323225e99bfd"
+      "sha256": "1dfdcca704cfeb24a9a6f7bb5b9c6a1cc2e25fdbcdda45a178bd07a1bcd59188"
     },
     {
       "source": "docs/reference/crawl-frontier.md",
@@ -44,23 +44,39 @@
       "title": "Crawl frontier",
       "intro": "Pure same-origin FIFO admission and deduplication.",
       "name": "crawl-frontier.md",
-      "sha256": "d6d08bdde541c9ae84dcd996005882fb1ebe0e28ea1ff4de75c045f482669ee7"
+      "sha256": "29324ca603a3c423f0dc3411df48eb8700ab7a3c3c7d61caa596ec1404666965"
     },
     {
-      "source": "docs/guides/HTML_PLAYBOOK.md",
+      "source": "docs/reference/http-url.md",
+      "route": "reference/http-url",
+      "title": "HTTP URL reference",
+      "intro": "Parse, normalise and resolve supported HTTP URLs.",
+      "name": "http-url.md",
+      "sha256": "87e75199a9b8ea536a43c783be63c26654b6bdd0358a44d4007a27476aa8cdda"
+    },
+    {
+      "source": "docs/reference/http-client.md",
+      "route": "reference/http-client",
+      "title": "HTTP client reference",
+      "intro": "Fetch pages with explicit limits and diagnostic errors.",
+      "name": "http-client.md",
+      "sha256": "58a1cc583ae48e2d0859c624c8580e333f1d5044a46c3930e2e152e4e01dbca1"
+    },
+    {
+      "source": "docs/guides/HTML_EXTRACTION.md",
       "route": "playbook/html",
       "title": "HTML extraction playbook",
       "intro": "Extract products and nested sections from saved HTML.",
-      "name": "HTML_PLAYBOOK.md",
-      "sha256": "fa7f29df9583ea4a32bc3bcb69cf1dcf3da525152e3b2b8029c6dacd44b7982b"
+      "name": "HTML_EXTRACTION.md",
+      "sha256": "b1c14812bc8a795fc4908adae3e39f641949b5c0605cb6cb5e7046c48abd7775"
     },
     {
-      "source": "docs/guides/CRAWL_PLAYBOOK.md",
+      "source": "docs/guides/CRAWLING.md",
       "route": "playbook/crawl",
       "title": "Crawler playbook",
       "intro": "Run a concurrent catalogue crawl and export JSON Lines.",
-      "name": "CRAWL_PLAYBOOK.md",
-      "sha256": "89443fea00ef13143f35e7d3eca7eef4abde00312519b460d0c3bcd83e4c7174"
+      "name": "CRAWLING.md",
+      "sha256": "ce4d343f52b47e2f34353f5fff0b55efc28581b84e2ada4b3e6c495ef53ba33f"
     }
   ]
 }

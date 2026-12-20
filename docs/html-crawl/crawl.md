@@ -1,48 +1,68 @@
 # Crawler reference
 
-This reference describes the alpha.17 crawler API. The commands use a local
-checkout dependency. See [setup](../../packages/crawl/README.md) and
-the [crawler playbook](../guides/CRAWL_PLAYBOOK.md) for a complete application.
+Use `crawl/run` to run asynchronous extraction handlers, deliver their items to a
+serial sink and schedule discovered pages. Fetching does not parse HTML for you:
+a handler fetches a response, decodes its bytes and calls `html.parse` when needed.
+See the [crawler guide](../guides/CRAWLING.md) for the complete catalogue program.
 
 ```panack
 import crawl/run as crawl
 import crawl/report as reports
 ```
 
-The crawler schedules typed asynchronous handlers and delivers their emitted
-items to one serial sink. It does not parse HTML automatically: a handler fetches
-bytes, decodes them and calls [html/document](html.md). A sink can write a record
-or admit a discovered request. The scheduler replaces completed pages while
-other pages are awaiting HTTP or delivery. This is cooperative HTTP concurrency,
-not a claim of parallel CPU execution.
+The package exports `run`, `report` and `frontier`. Policy helpers are reached
+through `crawl.sites`, `crawl.scopes` and `crawl.robots`, not direct package
+imports. The guide explains dependency setup. Use native Panackelty; this bridge
+is not a browser playground API.
 
-Use this page for execution and typed routes, [policies](crawl-policies.md) for
-fetch/redirect/robots/retry behaviour, [reports](crawl-report.md) to interpret
-results, and [frontier](crawl-frontier.md) for the optional pure FIFO helper.
+- [Fetch, redirects, retries, robots and origin policy](crawl-policy.md).
+- [Page and schedule reports](crawl-report.md).
+- [Pure same-origin frontier](crawl-frontier.md).
+
+All fragments here assume a compatible async `Result`-returning function and
+previously declared handlers/types. The guide links complete runnable programs.
+
+## Callbacks and delivery
+
+A handler runs in an owned worker. Context and emitted items are snapshots, not
+shared mutable references. The ordinary `run`, `batch` and `schedule` handler
+must be a named, non-generic async function. Registered `route` handlers can
+capture immutable configuration and can come from generic factories.
+
+The sink and finaliser can capture state. Sink calls are serial, but page output
+order is unspecified. `Ok(())` acknowledges an item according to the sink's
+contract; it need not mean durable storage. An error, trap, exit or cancellation
+after submission can leave an uncertain write. Items are never automatically
+replayed. Bound retained sink data independently of in-flight snapshot budgets.
+
+The handler and submitted items settle before `finish` is invoked. Finalisation
+has a separate timeout interval. It does not undo earlier writes and is not a
+language `finally` block. Failed setup or terminal caller cancellation does not
+promise finalisation or a returned report. Caller cancellation quiesces active
+callbacks before releasing borrowed items. Catastrophic runtime failures can trap.
+
+Ordinary CLI execution supplies network, filesystem and console grants to the
+bridge. Extraction workers receive the network grant; the sink receives the
+caller's applicable service grants. Embedded hosts must explicitly grant crawl
+execution. Nested crawls are unavailable because callbacks do not inherit the
+crawl grant. Custom HTTP calls are outside the fetch helper's scope/robots policy.
 
 ## emit
 
 ```panack
-async emit[I](output: WorkerEndpoint[I], item: I): Result[Unit,Str]
+async emit[I](output: WorkerEndpoint[I], item: I): Result[Unit, Str]
 ```
 
-**Parameters**
-
-- `output`: the endpoint supplied to the handler, for its item type `I`.
-- `item`: a transportable value to submit to the serial sink.
-
-**Returns:** `Ok(())` after acknowledged delivery. Each page waits for its own item
-acknowledgement; other active pages can continue while it waits.
-
-**Errors:** closed/stopped endpoint, snapshot/budget failure or failed delivery.
-An error after submission can mean an uncertain external write; it is not safe to
-assume no output occurred. The framework never automatically replays an item.
+**Parameters:** `output` is the endpoint passed to the current handler; `item`
+is a transportable value of its item type.
+**Returns:** `Ok(())` after the serial sink acknowledges the item.
+**Errors:** snapshot/admission, stop, cancellation or sink failures. An error does
+not prove that no external write occurred; inspect delivery accounting. Do not
+retry an uncertain item automatically.
 
 ```panack
-await crawl.emit(output, Item(name, price))
+await crawl.emit(output, ProductFound(category, name, price)) or return
 ```
-
-This fragment belongs in an async handler returning `Result[Unit,Str]`.
 
 ## run
 
@@ -52,29 +72,17 @@ async run[C,I](handler: AsyncFn[C,WorkerEndpoint[I],Result[Unit,Str]], context: 
   limits: Limits): Result[Report,Str]
 ```
 
-**Parameters**
-
-- `handler`: named, non-generic async function receiving context and an output endpoint.
-- `context`: immutable transportable input, snapshotted before execution.
-- `sink`: serial async item callback; `Ok(())` acknowledges under the sink's contract.
-- `finish`: explicit async finaliser, called after admitted work/items settle.
-- `limits`: snapshot, in-flight delivery and deadline settings below.
-
-**Returns:** an opaque `Report` for terminal execution. `Ok(report)` can describe a
-failed handler or sink. Use `reports.complete(report)` to test success.
-
-**Errors:** setup/admission or bridge/accounting failures return `Error(Str)`.
-Caller cancellation and catastrophic runtime traps need not return a report or
-run finalisation. External writes cannot be rolled back by the crawler.
+**Parameters:** `handler` extracts from one snapshotted `context`; `sink`
+acknowledges each item; `finish` finalises the sink; `limits` bounds this invocation.
+**Returns:** one [Report](crawl-report.md), including a handler failure or stopped
+invocation. Check `reports.complete(report)` rather than treating `Ok` as success.
+**Errors:** invalid setup, unsupported transport types, context snapshot failure
+or unavailable runtime grants before normal execution.
 
 ```panack
-report <- await crawl.run(@extract, Context("hello"), @write, @finish,
+report <- await crawl.run(@extract, context, @write, @finish,
   crawl.Limits(65536, 65536, 128, 4096, 2000))
 ```
-
-Sinks/finalisers may capture values. A handler receives network capability;
-ordinary CLI orchestration can use filesystem/console, while embedded hosts must
-provide the appropriate grants. Nested crawls from callbacks are unavailable.
 
 ## batch
 
@@ -84,28 +92,23 @@ async batch[C,I](handler: AsyncFn[C,WorkerEndpoint[I],Result[Unit,Str]], context
   limits: Limits): Result[[Report],Str]
 ```
 
-**Parameters**
+**Parameters:** `contexts` contains 1–16 values for the same handler; the callbacks
+and per-page snapshot limits have the same meanings as in `run`.
+**Returns:** reports in input-context order. Ready pages share one serial sink;
+there is no global output ordering. HTTP work overlaps cooperatively, which is
+not a claim of parallel CPU execution.
+**Errors:** all contexts are validated/snapshotted before any callback runs;
+failed admission runs neither handlers nor finalisation. Once admitted, a page
+failure stops unfinished peers, while completed reports and acknowledgements
+remain. In-flight writes settle under the shared deadline and are not replayed.
 
-- `handler`: the same named-function contract as `run`.
-- `contexts`: 1–16 values, all validated/snapshotted before any page starts.
-- `sink`, `finish`: one shared serial sink and one finaliser for the group.
-- `limits`: per-page snapshot bounds and one group deadline, including admission.
-
-**Returns:** reports in input-context order. Item output across pages is unordered;
-ready pages share the sink round-robin. A failure stops unfinished peers while
-retaining completed pages and acknowledged items.
-
-**Errors:** failed setup/admission returns `Error` without running handlers, sink
-or finaliser. Once admitted, terminal failures are represented in page reports.
-Caller cancellation has the same limitations as `run`.
+All pages share one deadline including admission. Snapshot capacity scales with
+the number of pages; arbitrary handler/sink heap allocations are not covered.
+`finish` runs once, not once per report; its outcome appears in every report.
 
 ```panack
 pages <- await crawl.batch(@extract, contexts, @write, @finish, limits)
 ```
-
-Finalisation runs once after the group settles, under a separate `limits.timeout_ms`
-interval. Its shared outcome appears in every report; that is not one finaliser
-call per report. Snapshot capacity scales with the number of admitted pages.
 
 ## schedule
 
@@ -115,33 +118,28 @@ async schedule[C,I](handler: AsyncFn[C,WorkerEndpoint[I],Result[Unit,Str]],
   finish: AsyncFn[Result[Unit,Str]], limits: ScheduleLimits): Result[ScheduleReport,Str]
 ```
 
-**Parameters**
+**Parameters:** `next` supplies another context; `handler` processes it; `sink`
+and `finish` consume/finalise output; `limits` sets page and whole-run bounds.
+Provider, sink and finaliser calls are serial. Active pages can progress while
+one callback awaits.
+**Returns:** an admission-ordered [ScheduleReport](crawl-report.md). Completed
+pages are replaced without waiting for a batch barrier. `None()` means empty
+now: item completion or page retirement permits another provider call. Empty
+with no active pages means drained; later external producers are not awaited.
+**Errors:** setup errors return `Error`; provider failures and later admission
+failures are recorded in the report while retaining completed work.
 
-- `handler`: named, non-generic async function for each context.
-- `next`: serial provider returning a new context, `None` when empty now, or an error.
-- `sink`: serial item callback; it can update state shared with the provider.
-- `finish`: shared explicit finaliser.
-- `limits`: active-page, total-request, per-page and whole-schedule bounds.
-
-**Returns:** a `ScheduleReport`, including admission-ordered pages, offered count,
-provider/scheduling failure, drainage and finalisation. Use `schedule_complete`.
-`None` while pages remain active is temporary emptiness; item completion/page
-retirement permits another provider call. Empty with no active pages means drained.
-External producers are not awaited after that point.
-
-**Errors:** setup failures return `Error`; provider errors and later admission
-failures retain completed work in the report. Cancellation/traps may prevent return.
+At the request limit, one extra provider call distinguishes drainage from excess
+work. An extra `Some` is consumed but not admitted; `offered` then exceeds the
+page count by one. Retain a dispatch ledger if that context matters. Finalisation
+runs once even for empty input or provider failure, subject to the cancellation
+boundary above. Page failure stops unfinished peers; the first stop reason is
+preserved. Page workers/snapshots are released on retirement.
 
 ```panack
-report <- await crawl.schedule(@extract, next, sink, @finish,
+summary <- await crawl.schedule(@extract, next, sink, @finish,
   crawl.ScheduleLimits(page_limits, 4, 128, 60000))
 ```
-
-Provider, sink and finaliser callbacks are serial. At the request limit, one extra
-provider call distinguishes drainage from excess work. An extra `Some` is consumed
-but not admitted, so offered count can exceed page count by one. Keep a dispatch
-ledger if the rejected context matters. Finalisation runs once even with empty
-input or a provider failure, after a valid schedule has started.
 
 ## registry
 
@@ -149,19 +147,16 @@ input or a provider failure, after a valid schedule has started.
 async registry[I](limits: RegistryLimits): Result[Registry[I],Str]
 ```
 
-**Parameters:** `limits` bounds route count, admitted requests and retained snapshots/keys.
-
-**Returns:** an open registry for one shared item type `I`. Register routes and
-seed requests, then call `run_routes`. The opaque registry belongs to its root
-invocation and is not a transportable worker value.
-
-**Errors:** invalid bounds, unsupported item schema, identity/capacity exhaustion
-or missing runtime capability. There may be at most 16 open registries and 4,096
-registry identities per root invocation.
+**Parameters:** `limits` bounds route slots, request count and retained snapshots/
+identity keys; `I` is the common item type.
+**Returns:** an opaque registry owned by the current root invocation.
+**Errors:** invalid limits, unavailable crawl grant or exhausted registry capacity.
+At most 16 registries may remain open and 4,096 registry instances may be created
+over the root invocation's lifetime. Request identities have a separate
+per-registry bound. Root teardown also releases registries that were never run.
 
 ```panack
-registry <- await crawl.registry[Event](
-  crawl.RegistryLimits(4, 128, 1048576, 1048576, 4096, 65536))
+registry <- await crawl.registry[Event](crawl.RegistryLimits(2,128,1048576,1048576,4096,65536))
 ```
 
 ## route
@@ -171,26 +166,17 @@ async route[C,I](registry: Registry[I],
   handler: AsyncFn[Request[C],WorkerEndpoint[I],Result[Unit,Str]]): Result[Route[C,I],Str]
 ```
 
-**Parameters**
-
-- `registry`: the open destination registry for item type `I`.
-- `handler`: a non-generic async handler for one context type `C`. Named functions
-  and supported direct async closures with immutable transportable captures are allowed.
-
-**Returns:** an opaque route handle. Different routes can have different context
-types while sharing the registry's item type. Captures are snapshotted once during
-registration and retained by active pages as needed.
-
-**Errors:** frozen/closed/foreign registry, route limit, unsupported schema/capture
-or snapshot budget failure. Failed capture snapshotting consumes no route slot.
-Nested State/callable captures are rejected even in empty collections.
+**Parameters:** `registry` owns the route; `handler` accepts a typed request and
+emits the registry's item type. Different routes can have different context types.
+**Returns:** an opaque route. Immutable captures are snapshotted once at
+registration and retained safely while pages execute, without copying per page.
+**Errors:** closed/frozen registry, route or snapshot capacity, or unsupported
+context/item/capture schemas. State, callables and route handles cannot be worker
+context, even nested in empty collections. Failure consumes no route slot.
 
 ```panack
-products <- await crawl.route[ProductContext,Event](registry, product_handler)
+products <- await crawl.route(registry, product_handler)
 ```
-
-This closure support belongs to `route`/`run_routes`; it does not remove the
-named-handler restriction of `run`, `batch` or `schedule`.
 
 ## submit
 
@@ -199,35 +185,26 @@ async submit[C,I](route: Route[C,I], base: urls.Url, reference: Str, context: C,
   key: Str, policy: FetchPolicy): Result[Admission,Str]
 ```
 
-**Parameters**
-
-- `route`: the registered processing route; retained by the orchestrator/sink.
-- `base`: URL used to resolve a relative discovery, normally the final response URL.
-- `reference`: original discovered address, retained as provenance.
-- `context`: transportable application data for this processing request.
-- `key`: explicit context identity, at most 8,192 UTF-8 bytes; equal keys promise
-  equivalent processing intent. The registry's aggregate key budget does not
-  increase this independent per-key cap.
-- `policy`: immutable bounded GET policy, described in [fetch policies](crawl-policies.md).
-
-**Returns:** `Admission { accepted: Bool, request: Nat }`. Accepted requests receive
-a stable zero-based ID. A duplicate returns the original ID and keeps its original
-context. The ledger retains dispatched and failed identities: duplicate does not
-mean successfully processed.
-
+**Parameters:** `route` chooses processing; `base` resolves `reference`; `context`
+is snapshotted; `key` identifies equivalent processing intent; `policy` configures
+bounded GET requests. Use the fetched response's final URL as the base for links.
+An empty `key` is allowed. Each identity component, including the caller's key,
+is capped at 8,192 UTF-8 bytes independently of the total `key_bytes` budget.
+**Returns:** `Admission { accepted: Bool, request: Nat }`. New work has
+`accepted=true`; a duplicate has `false` and the original zero-based request ID.
+The original context is retained. Duplicate does not mean previously successful.
 **Errors:** invalid URL/policy, excluded origin, closed/foreign registry,
-unsupported context or exhausted snapshot/key/request bounds. A failed admission
-reserves neither its context nor its key.
+unsupported context or capacity. Failed admission commits neither snapshot nor key.
+
+Identity combines fragment-free fetch address, all fetch policy fields, route ID
+and context key using unambiguous component boundaries. A different route, key or
+policy performs separate processing/fetching. The ledger survives dispatch and
+failure; original and redirect-final addresses are not aliased automatically.
 
 ```panack
 admission <- await crawl.submit(products, response.final_url, href,
-  ProductContext(category), category, policy)
+  Product(category), category, policy)
 ```
-
-Identity combines the fragment-free fetch address, GET policy, route ID and context
-key. Another route/key/policy is a separate processing request. Original and final
-redirect URLs are not permanently aliased. Custom HTTP requests inside a handler
-are not constrained by the submit/fetch helper's policy.
 
 ## run_routes
 
@@ -236,30 +213,28 @@ async run_routes[I](registry: Registry[I], sink: AsyncFn[I,Result[Unit,Str]],
   finish: AsyncFn[Result[Unit,Str]], limits: ScheduleLimits): Result[RoutedReport,Str]
 ```
 
-**Parameters**
-
-- `registry`: a seeded registry, claimed for this single run.
-- `sink`: serial callback which may submit discoveries using this registry's routes.
-- `finish`: shared finaliser; admission is closed before it runs.
-- `limits`: rolling-schedule settings; request capacity must cover the registry's
-  configured request limit.
-
+**Parameters:** the registry supplies typed requests; `sink` may submit discovered
+work to its registered routes; `finish` finalises output; `limits` controls rolling
+scheduling. Schedule request capacity must cover the registry's configured limit.
 **Returns:** `RoutedReport { schedule: ScheduleReport, registry: RegistryStatus }`.
-The scheduler freezes registration, dispatches pending requests and replaces
-finished pages. Reports retain request-ID order. Failed page admission remains
-pending rather than becoming dispatched.
+Inspect both schedule success and pending work. Page reports preserve admitted
+request order; output remains unordered across pages.
+**Errors:** setup rejected before the claim step leaves the registry available.
+The claim step itself closes a registry with no registered routes or insufficient
+schedule request capacity, even though `run_routes` returns `Error`. Do not assume
+every setup error is retryable on the same handle. A successfully claimed registry
+also closes on completion, failure or cancellation and cannot run again.
+Foreign-registry handles are refused inside callbacks.
 
-**Errors:** invalid setup before claiming leaves the registry available; claimed
-registries close on completion, failure or cancellation. Runtime/cancellation
-limits are the same as `schedule`.
+Registration freezes when the run starts. Pending contexts get a separate
+per-page snapshot at dispatch, then release the pending snapshot. Admission closes
+before stopping/finalisation. Terminal closure releases pending payloads and run
+storage; pending counts describe unstarted work, not resumable contexts.
 
 ```panack
-result <- await crawl.run_routes(registry, sink, @finish,
-  crawl.ScheduleLimits(page_limits, 4, 128, 60000))
+result <- await crawl.run_routes(registry, sink, @finish, schedule_limits)
+if !reports.schedule_complete(result.schedule) { return Error("Crawl incomplete") }
 ```
-
-Closure releases pending payloads and run storage. Retained pending counts describe
-unstarted work, not resumable contexts. A registry cannot be reused for another run.
 
 ## registry_status
 
@@ -267,67 +242,68 @@ unstarted work, not resumable contexts. A registry cannot be reused for another 
 async registry_status[I](registry: Registry[I]): Result[RegistryStatus,Str]
 ```
 
-**Parameters:** `registry` is a handle from the current root invocation.
+**Parameters:** the registry handle from this root invocation.
+**Returns:** its status, including after closure while the root remains alive.
+**Errors:** invalid ownership or unavailable runtime access. This does not reopen
+the registry or restore released contexts.
 
-**Returns:** `registered`, `admitted`, `dispatched`, `pending` counts and `closed`.
-Available after closure within that root invocation; no payload recovery is implied.
+```panack
+status <- await crawl.registry_status(registry)
+print(status.pending)
+```
 
-**Errors:** expired/foreign handle or missing runtime capability.
-Example: `status <- await crawl.registry_status(registry)`.
+## Limits
 
-## Resource settings and public types
+`Limits { context_bytes: Nat, item_bytes: Nat, max_nodes: Nat, max_work: Nat,
+timeout_ms: Nat }` has no defaults; all values must be positive.
 
-All limit records have explicit fields; there is no implicit default constructor.
-The examples choose application budgets rather than turning limits off.
-
-| `Limits` field | Inclusive allowed range | Meaning |
+| Field | Maximum | Meaning |
 | --- | --- | --- |
-| `context_bytes: Nat` | 1–16,777,216 | Per-page retained context snapshot bytes |
-| `item_bytes: Nat` | 1–16,777,216 | Per-page in-flight item snapshot bytes |
-| `max_nodes: Nat` | 1–65,536 | Snapshot nodes |
-| `max_work: Nat` | 1–1,048,576 | Snapshot work units |
-| `timeout_ms: Nat` | 1–60,000 | Handler/delivery interval; also a separate finalisation interval |
+| `context_bytes` | 16,777,216 | One context snapshot's byte budget |
+| `item_bytes` | 16,777,216 | In-flight item snapshot byte budget |
+| `max_nodes` | 4,096 | Effective supported snapshot node budget |
+| `max_work` | 1,048,576 | Snapshot work units |
+| `timeout_ms` | 60,000 | Handler/item delivery deadline in milliseconds |
 
-| `ScheduleLimits` field | Meaning |
-| --- | --- |
-| `page: Limits` | Bounds for each active page |
-| `concurrency: Nat` | 1–16 active pages |
-| `requests: Nat` | 1–4,096 admitted requests |
-| `timeout_ms: Nat` | 1–3,600,000 for the whole schedule; page deadlines are capped by it |
+Finalisation gets a separate interval of `timeout_ms`. Finalisation diagnostics
+retain at most 1,024 UTF-8 bytes; empty, oversized or NUL-containing messages are
+replaced with a diagnostic-limit message. These budgets do not bound total heap,
+retained sink data or total program output.
 
-| `RegistryLimits` field | Inclusive allowed range | Meaning |
-| --- | --- | --- |
-| `routes: Nat` | 1–16 | Registered route slots |
-| `requests: Nat` | 1–4,096 | Admitted processing identities |
-| `context_bytes: Nat` | 1–16,777,216 | Pending contexts and retained route captures |
-| `key_bytes: Nat` | 1–16,777,216 | Retained identity component bytes, plus 64 bytes per key allocation |
-| `max_nodes: Nat` | 1–4,096 | Nodes per captured value/submitted context snapshot |
-| `max_work: Nat` | 1–1,048,576 | Work per captured value/submitted context snapshot |
+## ScheduleLimits
 
-Dispatch creates a separate per-page snapshot under `ScheduleLimits.page`, then
-releases the pending snapshot. Active pages and captures can therefore consume
-separate bounded storage. These limits do not bound arbitrary handler/sink heap
-allocations or caller-retained results; a sink must bound its own buffers.
+`ScheduleLimits { page: Limits, concurrency: Nat, requests: Nat, timeout_ms: Nat }`
+has no defaults. `page` sets per-page/snapshot limits; `concurrency` is 1–16;
+`requests` is 1–4,096; whole-schedule `timeout_ms` is 1–3,600,000 ms. Each page's
+deadline is capped by the whole-run deadline. Finalisation gets its own interval
+of `page.timeout_ms`. Retained page diagnostics are bounded to 1,024 bytes.
 
-`Registry[I]` and `Route[C,I]` are opaque, invocation-owned handles. `Admission`
-has `accepted: Bool` and `request: Nat`. `RegistryStatus` has `registered: Nat`,
-`admitted: Nat`, `dispatched: Nat`, `pending: Nat`, `closed: Bool`. `RoutedReport`
-has `schedule: ScheduleReport` and `registry: RegistryStatus`. `Report` and
-`ScheduleReport` are re-exported from [crawl/report](crawl-report.md).
-`Request[C]`, fetch responses and policies are described on the [policy page](crawl-policies.md).
+## RegistryLimits
 
-## Delivery, failures and finalisation
+`RegistryLimits { routes: Nat, requests: Nat, context_bytes: Nat, key_bytes: Nat,
+max_nodes: Nat, max_work: Nat }` has no defaults.
 
-An acknowledged item means the sink returned `Ok(())`; durability depends on the
-sink. An error/trap/exit/cancellation after a write starts is conservatively
-uncertain. A callback that cannot start has not written the item. Finalisation
-failure does not erase earlier acknowledgements or the first stop reason.
-Handler/finalisation diagnostics are bounded; empty, oversized or NUL-containing
-finaliser errors are replaced by an explicit diagnostic-limit message. Do not
-parse diagnostic prose as a stable error code.
+- `routes`: 1–16 registered handlers.
+- `requests`: 1–4,096 admitted identities.
+- `context_bytes`: 1–16,777,216 bytes shared by retained captures and pending contexts.
+- `key_bytes`: 1–16,777,216 logical identity bytes, including 64 bytes per key allocation.
+- `max_nodes`: 1–4,096 nodes per capture/context snapshot.
+- `max_work`: 1–1,048,576 work units per capture/context snapshot.
 
-Cancellation quiesces active callbacks before releasing borrowed items and worker
-storage, but promises neither a report nor a finaliser call. Do not rely on
-finalisation for rollback of an external write. Report constructors validate or
-store supplied observations; they do not authenticate evidence from external systems.
-See the [report reference](crawl-report.md) for every outcome and counter.
+Capture count follows verified callable arity. Request/index metadata is separately
+bounded by request count. Dispatched page snapshots use `ScheduleLimits.page`;
+closed registries keep only small identity/status records until root teardown.
+
+## Request, handles and status
+
+`Request[C] { url: urls.Url, original: Str, context: C, policy: FetchPolicy }`
+contains resolved address, original reference, typed context and immutable policy.
+It is supplied to a registered handler. `Registry[I]` and `Route[C,I]` are opaque
+ownership handles; retain them in the orchestrator/sink, not worker contexts.
+
+`RegistryStatus { registered: Nat, admitted: Nat, dispatched: Nat, pending: Nat,
+closed: Bool }` counts routes, accepted identities, dispatched requests and
+unstarted work. A failed page admission remains pending rather than dispatched.
+`Admission` is described under [submit](#submit); it differs from the pure
+frontier's `Admission` type. `Report` and `ScheduleReport` are re-exported from
+[crawl/report](crawl-report.md), which owns their accessors and outcome types.
