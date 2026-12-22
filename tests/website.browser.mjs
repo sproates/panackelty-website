@@ -41,8 +41,8 @@ test('release availability and copy controls remain explicit',async({page,contex
   await page.goto('/roadmap/');
   await expect(page.locator('#available-now')).toContainText('Alpha.17: build useful programs.');
   await expect(page.locator('#alpha-17')).toHaveCount(1);
-  await expect(page.locator('#alpha-18')).toContainText('Alpha.18');
-  await expect(page.locator('#alpha-18')).toContainText('not released');
+  await expect(page.locator('#future-alpha-releases')).toContainText('Future alpha releases.');
+  await expect(page.locator('#future-alpha-releases')).toContainText('not released');
   await expect(page.locator('#first-non-alpha')).toContainText('not released');
   await page.getByRole('link', {name:'Explore previous releases →'}).click();
   await expect(page.locator('#alpha-15')).toContainText('Previously released');

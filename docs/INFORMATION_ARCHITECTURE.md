@@ -14,7 +14,7 @@ or old-anchor compatibility is required for this refactor.
 | HTTP Server reference | `/reference/http-server/` | Released alpha.17 reference for the routed Server and ContextualServer API, linked from Examples and the shared footer |
 | Compiler explanations | `/explain/` | Released command, actual proof/effect output, usage and limits |
 | Under the hood | `/under-the-hood/` | Compiler/VM pipeline, bootstrap, host boundary and verification evidence |
-| Releases and roadmap | `/roadmap/` | Available alpha.17, planned alpha.18–alpha.20 and first non-alpha target, separately labelled |
+| Releases and roadmap | `/roadmap/` | Available alpha.17, future alpha releases and first non-alpha target, separately labelled |
 | Playground | `/playground/` | Separately pinned browser runtime and existing interactive examples |
 | Release history | `/releases/` | Generated historical notes, availability and migration information |
 
@@ -34,18 +34,23 @@ renderer remains based on the immutable reviewed changelog snapshot.
 
 - Available now means the deliberately promoted native release, not core main
   or next. Browser capabilities follow their separately promoted artifact.
-- Alpha.16 is the promoted native release (`site/native-release.txt`); the
-  matching browser release is v0.4.1 (`site/playground.json`).
-  Alpha.17–alpha.20 cover useful programs, everyday development,
-  interactive/connected applications and language ergonomics.
-- Keep the homepage outline and detailed roadmap consistent with core's agreed
+- Alpha.17 is the promoted native release (`site/native-release.txt`); the
+  matching browser release is v0.5.0 (`site/playground.json`).
+- Keep the homepage outline and detailed roadmap consistent with core’s agreed
   release scope. Alpha.15 delivered package management, validated domain types
-  and compiler explanations. Alpha.16 delivers VM/compiler optimisations,
+  and compiler explanations. Alpha.16 delivered VM/compiler optimisations,
   incremental compilation, the async stdlib, anonymous functions, closures and State.
-  Use core's [release summary](https://github.com/sproates/panackelty/blob/next/docs/NEXT_RELEASE_STATUS.md)
-  for implementation status. Alpha.19's Docker and Linux ARM64 work is optional;
-  alpha.20 features require design and evidence. The inference/diagnostics
-  assessment is in alpha.17. Avoid duplicate credit.
+  Alpha.17 delivered useful programs, ergonomics, concurrency, HTML/crawl and
+  installation/running tools. Use core’s [release summary](https://github.com/sproates/panackelty/blob/next/docs/NEXT_RELEASE_STATUS.md)
+  for implementation status. Avoid duplicate credit.
+- Owner decision, 22 December 2026: combine the former alpha.18–alpha.20 allocations
+  into **Future alpha releases**. Retain everyday development, interactive/connected
+  applications, further ergonomics and deferred assessments/reviews without assigning
+  them to individual releases or implying an order. Docker and Linux ARM64 remain
+  optional; language changes require design and evidence. Select each release’s scope
+  explicitly rather than automatically moving all other work back one release.
+- The old `alpha-18`, `alpha-19` and `alpha-20` roadmap anchors still reach the
+  consolidated future-alpha section; visible links use `future-alpha-releases`.
 - Historical articles keep their publication context. Current capability pages,
   download pins and release history change only during a release promotion.
 - The first non-alpha section is a target, with scope/version/date still under

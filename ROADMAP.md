@@ -1,5 +1,18 @@
 # Website roadmap
 
+## Future alpha releases: planning update, 22 December 2026
+
+Consolidate the former alpha.18, alpha.19 and alpha.20 allocations into **Future
+alpha releases** on the homepage and roadmap. Retain every theme, candidate and
+optional boundary without assigning work to individual release numbers. Each
+release’s scope will be chosen explicitly; new priorities do not automatically
+shift the other work back one release. The core roadmap records the same decision.
+
+Documentation-only delivery: focused content, links, anchors and rendered-page
+checks; no compiler, native release or playground execution validation. The
+editorial test expectation follows the consolidated section. Publication remains
+pending owner approval. No implementation issue is created for this planning change.
+
 ## Alpha.17 website promotion
 
 The complete release candidate promotes native alpha.17 and browser v0.5.0.
@@ -80,7 +93,7 @@ allocation update.
 This repository owns and serves the production website. Independent publication
 and core source retirement are delivered; [migration acceptance](docs/MIGRATION.md)
 records the evidence and recovery limitations. Native alpha.17 and browser v0.5.0 are published and verified. The website
-promotion candidate is under review; use the [core release summary](https://github.com/sproates/panackelty/blob/next/docs/NEXT_RELEASE_STATUS.md)
+promotion was published through PR #92; use the [core release summary](https://github.com/sproates/panackelty/blob/next/docs/NEXT_RELEASE_STATUS.md)
 for implementation status. Website release promotion remains a separate decision.
 
 ## Release rebalance: alpha.14 through alpha.19
