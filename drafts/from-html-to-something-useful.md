@@ -70,11 +70,11 @@ The dependency lock records the resolved commit. The HTML and crawler packages a
 
 For a catalogue, selecting every title and every price separately is tempting. It also breaks as soon as one product has no price and the two lists stop lining up.
 
-Instead, select each product card and query within it. The [product extraction example](/playbook/html-extraction/#keep-each-record-inside-its-own-element) does this and produces records containing a name, price and address. Missing required fields become useful errors attached to that extraction step.
+Instead, select each product card and query within it. The [product extraction example](/playbook/html/#keep-each-record-inside-its-own-element) does this and produces records containing a name, price and address. Missing required fields become useful errors attached to that extraction step.
 
 The API distinguishes a valid query with no match from a query that couldn't run. `select_first` returns an optional element inside a Result. An attribute can likewise be absent or present with an empty value. Your program decides whether absence means “optional”, “use a default”, or “this page isn't usable”.
 
-For less regular documents, you can navigate children and inspect node values directly. The [nested-section example](/playbook/html-extraction/#extract-nested-sections-without-copying-child-prose) exports a handbook without accidentally copying a child section's prose into its parent. Templates have an explicit content boundary, and literal IDs can be encoded with `html.identifier` before interpolation into a selector.
+For less regular documents, you can navigate children and inspect node values directly. The [nested-section example](/playbook/html/#extract-nested-sections-without-copying-child-prose) exports a handbook without accidentally copying a child section's prose into its parent. Templates have an explicit content boundary, and literal IDs can be encoded with `html.identifier` before interpolation into a selector.
 
 Documents and their handles are immutable. A failed query doesn't damage the document. An element retains its document, though, so extracting small records and releasing the tree matters when processing many pages.
 
@@ -102,4 +102,4 @@ Parsing repairs supported malformed HTML by default. You can request strict pars
 
 This is still a bounded HTML implementation, not a browser engine. It doesn't execute JavaScript or calculate layout, and full HTML5 conformance and Beautiful Soup/Scrapy performance parity aren't claims of alpha.17.
 
-What we do have is a usable path from a saved document to a concurrent, policy-controlled export, with the same extraction code along the way. The [crawler guide](/playbook/crawling/) includes a complete two-page local exercise and the larger catalogue example, so you can start with a site you control and see every part of that path.
+What we do have is a usable path from a saved document to a concurrent, policy-controlled export, with the same extraction code along the way. The [crawler guide](/playbook/crawl/) includes a complete two-page local exercise and the larger catalogue example, so you can start with a site you control and see every part of that path.

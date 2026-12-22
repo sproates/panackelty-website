@@ -72,6 +72,6 @@ The crawler's `finish` callback is part of that API's lifecycle. It isn't a lang
 
 ## Watch it do useful work
 
-The [crawler guide](/playbook/crawling/) is a practical way to see the model. Give the scheduler two active page slots, serve two linked pages locally, and observe the results arrive through one sink. Raise the limit when overlapping more network waits helps; keep response sizes, request count and retained output bounded as well.
+The [crawler guide](/playbook/crawl/) is a practical way to see the model. Give the scheduler two active page slots, serve two linked pages locally, and observe the results arrive through one sink. Raise the limit when overlapping more network waits helps; keep response sizes, request count and retained output bounded as well.
 
 The [next article](/articles/from-html-to-something-useful/) follows that path in more detail: from a fetched response, through an immutable HTML document, to an ordinary record the rest of your program can use.
