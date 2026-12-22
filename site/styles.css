@@ -183,6 +183,7 @@ pre code { color: var(--ink) !important; }
 .vision h2 { max-width: 20ch; }
 .vision-lede { font: 400 clamp(1.25rem, 2.5vw, 1.8rem)/1.5 var(--serif); max-width: 55ch; margin-block: 2rem; }
 .vision-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.home-motivation-intro { border-bottom: 0; }
 .home-motivation h2 { max-width: 22ch; margin-bottom: 2rem; font-size: clamp(2.4rem, 4.5vw, 3.8rem); line-height: 1.1; }
 .home-motivation-copy { max-width: 72ch; color: var(--muted); font-size: 1.05rem; }
 .home-motivation-copy p + p { margin-top: 1.25rem; }
