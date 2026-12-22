@@ -76,3 +76,23 @@ When merging for publication, use a clean squash commit message without a draft'
 `[skip ci]` marker. If automatic deployment was skipped, manually run `Check` on
 `main`; it can now reuse the same checked PR artifact. Publication still verifies
 current `main` immediately before deployment and the deployed files afterwards.
+
+## Focused roadmap publication
+
+Roadmap planning updates use a separate focused route: `ROADMAP.md`,
+`docs/INFORMATION_ARCHITECTURE.md`, this publication guide and `CONTRIBUTING.md`,
+the homepage release outline, and static content inside the roadmap page.
+The rest of the homepage, page headers, scripts and styles must remain unchanged.
+Unfamiliar markup, runtime assets, release pins and unrelated mixed changes retain
+full validation. The existing editorial assertion may mechanically follow the
+renamed future-alpha section; unrelated test changes use full validation.
+
+The route also covers its own selector, selector tests and `Check` workflow so
+publication-routing maintenance can be tested without rebuilding an unchanged
+compiler or running the playground. It runs routing and gate regressions,
+exact-tree reuse/current-main tests, navigation and article/sitemap checks,
+assembly regression tests, then assembles the production site and checks links.
+The required `Website checks` gate, exact-tree artifact reuse and post-deployment
+byte/provenance verification remain in force. This is focused website validation,
+not full runtime or release-integrity acceptance. New executable examples require
+their own execution evidence and are outside this static roadmap route.

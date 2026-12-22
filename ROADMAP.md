@@ -10,8 +10,10 @@ shift the other work back one release. The core roadmap records the same decisio
 
 Documentation-only delivery: focused content, links, anchors and rendered-page
 checks; no compiler, native release or playground execution validation. The
-editorial test expectation follows the consolidated section. Publication remains
-pending owner approval. No implementation issue is created for this planning change.
+editorial test expectation follows the consolidated section. Done on verified publication of owner-approved [PR #96](https://github.com/sproates/panackelty-website/pull/96).
+The focused roadmap route also checks its publication-routing controls; required
+checks, exact-tree reuse and live byte/provenance verification remain. No
+implementation issue is created for this planning change.
 
 ## Alpha.17 website promotion
 
