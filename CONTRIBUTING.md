@@ -16,6 +16,12 @@ local `make check` or a browser test suite; existing hosted checks still apply.
 Use the same focused verification for contributor-guidance prose changes, with
 source review instead of a rendered preview when the file is not published.
 
+For roadmap planning content and the narrowly listed publication-routing controls,
+use the [focused roadmap route](docs/ARTICLES.md#focused-roadmap-publication).
+Run its routing, gate, navigation and assembly checks; review the rendered pages.
+This replaces unrelated native release and playground execution checks, while
+retaining the required website gate and deployment verification.
+
 For other changes, run `make check` after your final edit.
 Run `make release-check` for release pins,
 examples and download changes; hosted CI runs it except for the strictly article-only path described in docs/ARTICLES.md. Explicit
