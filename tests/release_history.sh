@@ -20,6 +20,10 @@ grep -q 'releases/tag/v0.1.0-alpha.12' "$work/first"
 grep -q "blob/$source_commit/docs/guides/METHOD_MIGRATION.md" "$work/first"
 grep -q '0.1.0-alpha.1</h2>' "$work/first"
 ! grep -q 'releases/tag/vUnreleased' "$work/first"
+# Both historical em dashes and the current plain separator render identically.
+sed 's/ — / - /' CHANGELOG.md > "$work/CHANGELOG.md"
+render > "$work/plain-separators"
+cmp "$work/first" "$work/plain-separators"
 # Prepared version does not become downloadable just because notes were merged.
 published=$(cat site/native-release.txt)
 prepared=$(node -p "const v=require('./site/native-release.json').version; v.replace(/alpha[.](\\d+)$/, (_,n)=>'alpha.'+(Number(n)+1))")

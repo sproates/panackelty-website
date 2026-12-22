@@ -11,10 +11,10 @@ or old-anchor compatibility is required for this refactor.
 | Capabilities | `/capabilities/` | Features of the promoted native release, with browser limits and examples |
 | Get started | `/get-started/` | Browser/native choice, greeting, one-command installer and optional manual-download reveal |
 | Examples | `/examples/` | Curated released examples and links to release-specific source |
-| HTTP Server reference | `/reference/http-server/` | Released alpha.16 reference for the routed Server and ContextualServer API, linked from Examples and the shared footer |
+| HTTP Server reference | `/reference/http-server/` | Released alpha.17 reference for the routed Server and ContextualServer API, linked from Examples and the shared footer |
 | Compiler explanations | `/explain/` | Released command, actual proof/effect output, usage and limits |
 | Under the hood | `/under-the-hood/` | Compiler/VM pipeline, bootstrap, host boundary and verification evidence |
-| Releases and roadmap | `/roadmap/` | Available alpha.16, planned alpha.17–alpha.20 and first non-alpha target, separately labelled |
+| Releases and roadmap | `/roadmap/` | Available alpha.17, planned alpha.18–alpha.20 and first non-alpha target, separately labelled |
 | Playground | `/playground/` | Separately pinned browser runtime and existing interactive examples |
 | Release history | `/releases/` | Generated historical notes, availability and migration information |
 
@@ -25,7 +25,7 @@ alongside compiler explanations, coverage, GitHub and the licence. Project motiv
 
 The homepage owns shared chrome; `scripts/site_chrome.cjs` renders page-relative
 links and one current-page marker on every editorial page and the playground.
-The HTTP Server API reference documents the released alpha.16 API and is linked
+The HTTP Server API reference documents the released alpha.17 API and is linked
 from Examples and the footer. Its examples must match the promoted native release.
 `site/site.js` owns clipboard feedback. The release history
 renderer remains based on the immutable reviewed changelog snapshot.
@@ -108,3 +108,9 @@ and the planned HTTP reference/examples slice, with colours optional. Incomplete
 foundation work moves to alpha.15, where the test-speed milestone stays. Former
 alpha.15–alpha.18 themes shift to alpha.16–alpha.19. Update both homepage release
 rows and roadmap sections together; keep published release pins unchanged.
+
+The alpha.17 reference and practical guide routes are recorded in
+`docs/release/snapshot.json`. They share the existing HTTP/stdlib layouts, table
+renderer and local navigation. Release assembly, sitemap and link checks include
+every route. Get started offers automatic shell setup and the signed macOS
+package; project and application guides use the installed `panack` command.

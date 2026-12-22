@@ -1,6 +1,6 @@
 # Async stdlib in practice
 
-These examples use the **native alpha.16 toolchain**. Install the release to run
+These examples use the **native alpha.17 toolchain**. Install the release to run
 them; their host I/O is unavailable in the browser playground. The full source
 is included below each recipe.
 

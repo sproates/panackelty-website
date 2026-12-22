@@ -11,13 +11,12 @@
 <!-- SITE_HEADER -->
 <main id="main" class="capabilities-page http-docs">
 <section class="capabilities-hero" aria-labelledby="page-title">
-<p class="eyebrow">Playbook · alpha.16</p>
+<p class="eyebrow">Playbook · alpha.17</p>
 <h1 id="page-title">HTTP server playbook</h1><p class="lede">Start a server. Send a request. Build from a working example.</p>
 <p>Looking up a method? See the <a href="../../reference/http-server/">HTTP Server Reference</a></p>
 </section>
 <div class="capabilities-layout">
 <nav class="capabilities-toc" aria-label="On this page"><p class="eyebrow">On this page</p><ul><li class="toc-level-2"><a href="#your-first-server">Your first server</a></li>
-<li class="toc-level-3"><a href="#open-your-alpha-16-release-package">Open your alpha.16 release package</a></li>
 <li class="toc-level-3"><a href="#run-it-before-changing-anything">Run it before changing anything</a></li>
 <li class="toc-level-3"><a href="#the-complete-program">The complete program</a></li>
 <li class="toc-level-3"><a href="#the-project-manifest">The project manifest</a></li>
@@ -28,24 +27,22 @@
 <li class="toc-level-2"><a href="#serve-a-directory">Serve a directory</a></li>
 <li class="toc-level-3"><a href="#use-static-serving-in-your-application">Use static serving in your application</a></li>
 <li class="toc-level-2"><a href="#before-building-a-larger-service">Before building a larger service</a></li></ul></nav>
-<article class="capabilities-content http-docs-content"><p>This playbook walks through a working HTTP server, from sending your first request to sharing settings between handlers and shutting the server down. Each example includes the complete code, so you can read it here or try it with your alpha.16 release package. For individual methods and their options, see the <a href="../../reference/http-server/">API reference</a>.</p>
+<article class="capabilities-content http-docs-content"><p>This playbook walks through a working HTTP server, from sending your first request to sharing settings between handlers and shutting the server down. Each example includes complete code. Install alpha.17 using the <a href="https://github.com/sproates/panackelty/blob/d0aa2ad25fcd988b80017b99fb8c730db8f04ec3/docs/guides/INSTALLATION.md">installation guide</a>, then use the <code>panack</code> command throughout. For individual methods and options, see the <a href="../../reference/http-server/">API reference</a>.</p>
 <h2 id="your-first-server">Your first server</h2>
-<h3 id="open-your-alpha-16-release-package">Open your alpha.16 release package</h3>
-<p>Use the alpha.16 release package for your operating system and processor. Unpack it and open a terminal in the extracted <code>panackelty</code> directory. The package includes the compiler, runtime, standard library, HTTP package and the examples used in this playbook. You do not need Git, Make, a C compiler or Xcode tools.</p>
-<p>Check that you are using the supplied compiler:</p>
-<pre><code class="language-sh">./bin/panack --version</code></pre>
-<p>The version should be <code>0.1.0-alpha.16</code>. All commands below run from this extracted directory, which contains <code>bin</code>, <code>examples</code> and <code>packages</code>. Using <code>./bin/panack</code> keeps the compiler and bundled packages together, even if another version is installed on your machine. Use <code>curl</code> in a second terminal to try the requests.</p>
+<p>Create an HTTP project in your normal projects directory. Panackelty creates the manifest, copies its bundled HTTP package into the project and prepares the lock:</p>
+<pre><code class="language-sh">panack init hello-service --http
+cd hello-service</code></pre>
 <h3 id="run-it-before-changing-anything">Run it before changing anything</h3>
-<pre><code class="language-sh">./bin/panack run --project examples/network/http_server/panack.json 8080</code></pre>
-<p>The terminal prints <code>Listening on http://127.0.0.1:8080/</code> and stays running. In a second terminal:</p>
-<pre><code class="language-sh">curl http://127.0.0.1:8080/</code></pre>
+<pre><code class="language-sh">panack run -- 8080</code></pre>
+<p>The server stays running in the terminal. In a second terminal:</p>
+<pre><code class="language-sh">curl http://127.0.0.1:8080/status</code></pre>
 <p>Expected body:</p>
-<pre><code class="language-text">hello from Panackelty HTTP server</code></pre>
+<pre><code class="language-text">Hello from Panackelty!</code></pre>
 <p>When you&#39;ve finished, press Ctrl-C in the terminal running the server. If another program is already using port 8080, use 8083 in both the server command and the curl request. If the server can&#39;t start, it writes an error message to stderr and exits with status 1.</p>
 <p>The example listens on <code>127.0.0.1</code>, so you can only connect from the same machine. To try it from another device on your network, change the address passed to <code>create_bound_server</code> to <code>0.0.0.0</code>. Then connect using the server machine&#39;s network IP address and port, for example <code>http://192.168.1.10:8080/</code>. Replace that example IP address with your machine&#39;s address; don&#39;t put <code>0.0.0.0</code> in your browser.</p>
 <h3 id="the-complete-program">The complete program</h3>
 <p>Here&#39;s the complete server program. The next two sections explain how its routes handle requests, responses and fallbacks.</p>
-<p>If you&#39;d like to edit and run it, you&#39;ll find this example in your extracted release package at <code>examples/network/http_server/src/main.panack</code>.</p>
+<p>Replace <code>src/main.panack</code> in your new project with this program, then run <code>panack run -- 8080</code> again. Its root route, <code>http://127.0.0.1:8080/</code>, returns <code>hello from Panackelty HTTP server</code>.</p>
 <pre><code class="language-panack">import http/server as http
 import stdlib/async_host as host
 
@@ -93,23 +90,7 @@ async main(): Unit {
 <p>The import lets us refer to the HTTP module as <code>http</code>. In <code>server.get(&quot;/&quot;, @home)</code>, <code>@home</code> tells the server which function to call when a GET request arrives at <code>/</code>. That function sends the response with <code>response.send(...)</code>, then returns <code>Ok(())</code> to report that it finished successfully. The <code>()</code> inside <code>Ok</code> is the Unit value; the response body is the text passed to <code>send</code>.</p>
 <p>Once the routes are registered, <code>await server.listen()</code> starts the listener and returns when it&#39;s ready to accept connections. The server continues running after <code>main</code> finishes, so it can keep answering requests.</p>
 <h3 id="the-project-manifest">The project manifest</h3>
-<p>The example also includes a <code>panack.json</code> file, which tells Panackelty where to find the program and its dependencies. Here&#39;s the manifest from <code>examples/network/http_server/panack.json</code>:</p>
-<pre><code class="language-json">{
-  &quot;schema&quot;: 1,
-  &quot;package&quot;: &quot;examples.http_server&quot;,
-  &quot;version&quot;: &quot;0.1.0&quot;,
-  &quot;language&quot;: &quot;modules-v1&quot;,
-  &quot;toolchain&quot;: &quot;0.1.0-alpha.16&quot;,
-  &quot;source&quot;: &quot;src&quot;,
-  &quot;entry&quot;: &quot;main.panack&quot;,
-  &quot;exports&quot;: {},
-  &quot;dependencies&quot;: {
-    &quot;http&quot;: {
-      &quot;path&quot;: &quot;../../../packages/http&quot;
-    }
-  }
-}</code></pre>
-<p>Together, <code>source</code> and <code>entry</code> point to <code>src/main.panack</code>. The <code>http</code> dependency points to the HTTP package bundled with the release. Its path is relative to <code>panack.json</code>, so if you copy the example to another directory, copy the manifest too and update the dependency path to match the HTTP package&#39;s location.</p>
+<p><code>panack init --http</code> already created <code>panack.json</code> and <code>panack.lock.json</code> for you. The HTTP dependency lives at <code>vendor/http</code> inside your project. Move the complete project together; no path into the Panackelty installation is needed. See <a href="https://github.com/sproates/panackelty/blob/d0aa2ad25fcd988b80017b99fb8c730db8f04ec3/docs/guides/PROJECTS.md">create and run projects</a> for dependency and preparation options.</p>
 <h2 id="handle-requests-and-responses">Handle requests and responses</h2>
 <p>The first server includes an <code>/echo</code> route that sends back whatever you put in the request body. To try it, leave that server running and send this request from a second terminal:</p>
 <pre><code class="language-sh">curl -i --data &#39;Hello, Ada&#39; http://127.0.0.1:8080/echo</code></pre>
@@ -140,8 +121,8 @@ curl -i http://127.0.0.1:8080/echo</code></pre>
 <h2 id="share-application-configuration">Share application configuration</h2>
 <p>Handlers often need settings that belong to the application, such as a greeting or a service name. A contextual server lets you pass those settings to every handler. You can put several values in a record and pass that record as the context, so you aren&#39;t limited to one setting.</p>
 <p>The example below uses an <code>AppContext</code> record with a greeting and a service name. Each handler receives this context alongside the incoming request and the response writer. There&#39;s no need to store the settings in global variables.</p>
-<p>To try the bundled example, start it with the following command, then run the curl request in a second terminal:</p>
-<pre><code class="language-sh">./bin/panack run --project examples/network/http_contextual_server/panack.json 8081
+<p>Create another project with <code>panack init contextual-service --http</code>, change into it and save the complete program below as <code>src/main.panack</code>. Then run:</p>
+<pre><code class="language-sh">panack run -- 8081
 curl -i &#39;http://127.0.0.1:8081/health?probe=1&#39;</code></pre>
 <p>The curl request shows the response headers followed by the body:</p>
 <pre><code class="language-http">HTTP/1.1 200 OK
@@ -153,7 +134,7 @@ Connection: close
 
 OK: Hello</code></pre>
 <p><code>X-Service</code> comes from the application&#39;s context, while <code>X-Query</code> contains the query string from this request. A GET request to <code>/</code> returns <code>Hello</code>. Press Ctrl-C in the server terminal when you&#39;ve finished.</p>
-<p>Here&#39;s the full program. To edit it, look for <code>examples/network/http_contextual_server/src/main.panack</code> in your release package:</p>
+<p>Here&#39;s the full program. To edit it, look for <code>src/main.panack</code> in your new project:</p>
 <pre><code class="language-panack">import http/server as http
 import stdlib/async_host as host
 
@@ -192,22 +173,7 @@ async main(): Unit {
     Error(problem) =&gt; { ignored = await host.stderr(problem.message); await host.exit(1) }
   }
 }</code></pre>
-<p>The accompanying manifest is shown below. It&#39;s included at <code>examples/network/http_contextual_server/panack.json</code>:</p>
-<pre><code class="language-json">{
-  &quot;schema&quot;: 1,
-  &quot;package&quot;: &quot;examples.http_contextual_server&quot;,
-  &quot;version&quot;: &quot;0.1.0&quot;,
-  &quot;language&quot;: &quot;modules-v1&quot;,
-  &quot;toolchain&quot;: &quot;0.1.0-alpha.16&quot;,
-  &quot;source&quot;: &quot;src&quot;,
-  &quot;entry&quot;: &quot;main.panack&quot;,
-  &quot;exports&quot;: {},
-  &quot;dependencies&quot;: {
-    &quot;http&quot;: {
-      &quot;path&quot;: &quot;../../../packages/http&quot;
-    }
-  }
-}</code></pre>
+<p>The manifest and local HTTP dependency were created by <code>panack init --http</code>.</p>
 <p>Every handler on this server takes <code>AppContext</code> as its first argument, followed by the request and response writer. The compiler works out the context type from the value passed to <code>create_bound_contextual_server</code> and checks that the handlers accept it.</p>
 <p>The address <code>127.0.0.1</code> keeps this example accessible only from the same machine. You can also use <code>create_contextual_server(port, context)</code>, which listens on all local IPv4 interfaces.</p>
 <p>These settings stay unchanged while the server runs. If you need handlers to update shared data or use a database connection pool, you&#39;ll also need to decide how concurrent access is managed. Passing a context doesn&#39;t handle that for you.</p>
@@ -219,7 +185,7 @@ async main(): Unit {
 </ul>
 <p>You can call either method again after the server has stopped. These repeated calls are safe, but they don&#39;t restart the server. To listen again, create a new server.</p>
 <p>The following program starts a server and immediately closes it, as you might do in a test. It won&#39;t stay running for you to visit in a browser. It also calls <code>destroy()</code> after <code>close()</code> to show that calling it on a stopped server is safe; in your own application, you&#39;d normally choose one or the other.</p>
-<p>The full code is below. You&#39;ll also find it in the release package at <code>examples/network/http_server_lifecycle/src/main.panack</code>:</p>
+<p>Create <code>lifecycle-service</code> with <code>panack init lifecycle-service --http</code>. Save the complete program below as <code>src/main.panack</code> in that project:</p>
 <pre><code class="language-panack">import http/server as http
 import stdlib/async_host as host
 
@@ -261,34 +227,19 @@ async main(): Unit {
     Ok(done) =&gt; { ignored = await host.stdout(&quot;Server destroyed&quot;); () }
   }
 }</code></pre>
-<p>Here&#39;s the accompanying manifest, included at <code>examples/network/http_server_lifecycle/panack.json</code>:</p>
-<pre><code class="language-json">{
-  &quot;schema&quot;: 1,
-  &quot;package&quot;: &quot;examples.http_server_lifecycle&quot;,
-  &quot;version&quot;: &quot;0.1.0&quot;,
-  &quot;language&quot;: &quot;modules-v1&quot;,
-  &quot;toolchain&quot;: &quot;0.1.0-alpha.16&quot;,
-  &quot;source&quot;: &quot;src&quot;,
-  &quot;entry&quot;: &quot;main.panack&quot;,
-  &quot;exports&quot;: {},
-  &quot;dependencies&quot;: {
-    &quot;http&quot;: {
-      &quot;path&quot;: &quot;../../../packages/http&quot;
-    }
-  }
-}</code></pre>
-<pre><code class="language-sh">./bin/panack run --project examples/network/http_server_lifecycle/panack.json 8082</code></pre>
+<p>Run from the lifecycle project directory after saving the program:</p>
+<pre><code class="language-sh">panack run -- 8082</code></pre>
 <p>The program prints these messages and then exits:</p>
 <pre><code class="language-text">Server closed
 Server destroyed</code></pre>
 <p>If you need to stop immediately, use <code>await server.destroy()</code> and handle its result in the same way as <code>close()</code>. Contextual servers use these same methods and return types.</p>
 <p>If starting or stopping the server fails, the result is <code>Error(ServerError)</code>. Use its <code>message</code> to explain the problem to the user, but don&#39;t make your program&#39;s behaviour depend on the exact wording of that message.</p>
 <h2 id="serve-a-directory">Serve a directory</h2>
-<p>If you want to serve HTML, stylesheets or other files, the release includes <code>panack-http-server</code>. It uses the same routed server framework, with a static file handler that keeps requests inside the directory you choose.</p>
-<p>From your extracted release directory, create a small page and start the tool:</p>
+<p>If you want to serve HTML, stylesheets or other files, the release includes the named <code>http-server</code> tool. It uses the same routed server framework, with a static file handler that keeps requests inside the directory you choose.</p>
+<p>From any directory you own, create a small page and start the tool:</p>
 <pre><code class="language-sh">mkdir -p demo-site
 printf &#39;&lt;h1&gt;Hello from Panackelty&lt;/h1&gt;\n&#39; &gt; demo-site/index.html
-./bin/panack-http-server --root ./demo-site --port 8084 --no-cache --noindex</code></pre>
+panack http-server --root ./demo-site --port 8084 --no-cache --noindex</code></pre>
 <p>Once it prints <code>Serving http://127.0.0.1:8084/</code>, open that address in a browser. You&#39;ll see “Hello from Panackelty”. You can also request the page from another terminal:</p>
 <pre><code class="language-sh">curl http://127.0.0.1:8084/</code></pre>
 <pre><code class="language-html">&lt;h1&gt;Hello from Panackelty&lt;/h1&gt;</code></pre>

@@ -10,6 +10,9 @@ tags:
   - alpha.17
 ---
 
+> Update, 22 December 2026: These changes are now available in alpha.17. [Install the release](/get-started/) or read the [complete language ergonomics guide](/playbook/language-ergonomics/). The browser playground also uses alpha.17; native file and HTTP examples need the installed toolchain. The original preview follows.
+
+
 [Less nesting, more Panackelty](/articles/less-nesting-more-panackelty/) looks at the filesystem and HTTP examples that prompted the ergonomics work. This article covers the other part of that work: making ordinary code easier to write and read, including what happens when we want to recover from an error and carry on.
 
 **These changes are implemented on the development branch and planned for alpha.17. The examples need the development toolchain; they won't run unchanged in released alpha.16 or the current website playground.**

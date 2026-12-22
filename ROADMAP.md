@@ -1,26 +1,24 @@
 # Website roadmap
 
-## HTML and crawler documentation for alpha.17
+## Alpha.17 website promotion
 
-Nine full reference/playbook pages are prepared in `docs/html-crawl`, copied from
-reviewed core Markdown with revision and hash provenance. The existing stdlib
-renderer and HTTP layout provide tables, code, navigation and local cross-links.
-`scripts/html_crawl_docs.cjs` renders only into an existing review build; the
-pages are deliberately absent from production assembly.
+The complete release candidate promotes native alpha.17 and browser v0.5.0.
+It includes the signed macOS package, automatic shell setup, named-tool and
+project workflows, full HTML/crawler and JSON references, and practical guides
+for language ergonomics, concurrency, projects and application publishing.
+Seventeen reviewed core documents are rendered from `docs/release`; HTTP
+reference and playbook snapshots are refreshed separately. The existing stdlib
+APIs are unchanged, with all 75 recorded signatures verified against alpha.17.
 
-Publication is held until alpha.17 has been released. The pages use final release
-prose, without preview/unreleased notices. Release integration must register the
-routes in production assembly, navigation and page checks, review installation
-guidance against the released package contents, obtain website approval and
-verify the deployed pages. No article or release pin changes are included.
+The HTTP playbook uses project creation and named dispatch instead of paths
+inside a distribution. Its commands and complete programs, plus pinned Git
+installation of the developer-tools example, passed against the published native
+toolchain. Core documentation finalisation is recorded in PR #954.
 
-Focused tests cover snapshot tampering, routes, code preservation, tables, local
-anchors and production isolation. The refreshed snapshot follows core PR #934,
-including complete API entries, HTTP dependencies and two practical guides.
-All nine pages pass browser layout checks at 390px and 1440px widths; 457 rendered
-links and anchors resolve. Independent review corrections remove internal example
-markers from prose and check relative cross-page anchors. Core example acceptance
-is recorded in PR #934; website publication and owner preview review remain open.
+Two published ergonomics articles receive explicit dated release notes while
+preserving their original accounts. Owner preview and merge approval remain
+required. Nothing in this branch is published until that approval and successful
+website validation; deployed-byte verification follows publication.
 
 ## Completed: alpha.16 promotion and documentation
 
@@ -81,8 +79,8 @@ allocation update.
 
 This repository owns and serves the production website. Independent publication
 and core source retirement are delivered; [migration acceptance](docs/MIGRATION.md)
-records the evidence and recovery limitations. Native alpha.16 and browser v0.4.2
-are published and verified. Alpha.17 is the next planned release; use the [core release summary](https://github.com/sproates/panackelty/blob/next/docs/NEXT_RELEASE_STATUS.md)
+records the evidence and recovery limitations. Native alpha.17 and browser v0.5.0 are published and verified. The website
+promotion candidate is under review; use the [core release summary](https://github.com/sproates/panackelty/blob/next/docs/NEXT_RELEASE_STATUS.md)
 for implementation status. Website release promotion remains a separate decision.
 
 ## Release rebalance: alpha.14 through alpha.19

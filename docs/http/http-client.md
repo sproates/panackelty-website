@@ -1,10 +1,11 @@
 # HTTP Client reference
 
 **API stability during alpha:** APIs may change between alpha releases without
-advance notice. This reference follows the latest release; earlier alpha versions
-aren't maintained. Versioned documentation starts with the first non-alpha release.
+advance notice. This repository reference follows its package source; use a
+matching toolchain. Earlier alpha versions aren't maintained. Versioned
+documentation starts with the first non-alpha release.
 
-Use `http/client/async` to make HTTP or HTTPS GET requests from a native Panackelty
+Use `http/client/async` to make HTTP or HTTPS GET and POST requests from a native Panackelty
 program. The client checks TLS certificates and hostnames, limits response sizes
 and returns errors as values. It isn't available in the browser playground.
 
@@ -15,7 +16,8 @@ For incoming requests, see the [Server Reference](http-server.md) and
 
 Use `http/client/async` when you need diagnostic errors, including available
 transport and TLS details. Both imports are async clients and share the
-request, response and limit contracts below. They differ in their error type;
+GET response and limit contracts below. POST is available only through the
+diagnostic import. The imports differ in their error type;
 see [HttpClientError](#alpha16-detailed-errors).
 
 ## Import and dependency
@@ -63,6 +65,86 @@ your application.
 **Errors:** Network, URL and protocol failures return `Error`. The diagnostic
 client wraps the [HttpError](#httperror) category in `HttpClientError`; the
 compatibility client returns that category directly.
+
+## post
+
+Added for alpha.17; available through `http/client/async`.
+
+```panack
+async post(url: Str, body: Bytes, content_type: Str): Result[Response,HttpClientError]
+```
+
+**Parameters**
+
+- `url: Str`: a supported absolute HTTP or HTTPS URL.
+- `body: Bytes`: the complete request body; empty bodies are valid. The encoded
+  request, including headers and body, must fit within 64 KiB.
+- `content_type: Str`: 1–256 printable ASCII characters, sent as `Content-Type`.
+  Control characters, including CR and LF, are rejected.
+
+**Returns:** `Ok(Response)` for a complete HTTP response, including HTTP error
+statuses. Defaults are 10 seconds, 64 KiB of response headers and 1 MiB of
+response body. The client adds a byte-counted `Content-Length`, sends one POST
+and closes the connection. It does not follow redirects or retry the request.
+
+**Errors:** `InvalidRequest` for an oversized encoded request or invalid content
+type; otherwise the diagnostic client's URL, transport and protocol errors.
+The client does not interpret the body or validate a media-type grammar beyond
+the header safety bounds. JSON serialization and application contracts belong
+to the caller.
+
+```panack
+response <- await client.post(url, encoded_json.encode_utf8(), "application/json")
+```
+
+See the [typed HTTP guide](../guides/TYPED_HTTP.md) for a complete two-service use.
+
+## post_with_limits
+
+```panack
+async post_with_limits(url: Str, body: Bytes, content_type: Str, limits: ClientLimits): Result[Response,HttpClientError]
+```
+
+**Parameters:** the same URL, body and content type as `post`, plus
+`limits: ClientLimits` for the timeout, response-header and response-body bounds.
+These limits do not change the 64 KiB maximum for the complete encoded request.
+
+**Returns:** the same `Result[Response,HttpClientError]` as `post`.
+
+**Errors:** the same errors as `post`, plus `InvalidLimits` for a zero or
+out-of-range limit. Response-bound violations return `LimitExceeded`.
+
+```panack
+response <- await client.post_with_limits(url, body, "application/json",
+  client.ClientLimits(2000, 8192, 4096))
+```
+
+## get_identified
+
+Added for alpha.17; not provided by alpha.16.
+
+```panack
+async get_identified(url: Str, limits: ClientLimits, agent: Str): Result[Response,HttpClientError]
+```
+
+Available through `http/client/async`, including its crawler re-export.
+
+**Parameters:** `url` is an absolute supported HTTP(S) URL; `limits` supplies
+timeout/header/body bounds as for `get_with_limits`; `agent` is an optional
+User-Agent value, at most 256 printable ASCII bytes. An empty value omits the
+header. The narrower crawler product-token rule belongs to crawl site policy.
+
+**Returns:** a complete bounded response, including HTTP error statuses.
+It does not follow crawler scope, robots or pacing policy merely because it is
+called through `crawl.client`.
+
+**Errors:** the same transport/protocol/limit errors as `get_with_limits`, plus
+`InvalidRequest` for an oversized agent or control/non-ASCII characters, including
+CR/LF. There is no partial response on failure.
+
+```panack
+response <- await client.get_identified(url, client.ClientLimits(3000,8192,65536), "MyTool")
+```
 
 ## get_with_limits
 
@@ -241,7 +323,7 @@ Save this as `http-client-example/panack.json`:
   "package": "examples.http_client",
   "version": "0.1.0",
   "language": "modules-v1",
-  "toolchain": "0.1.0-alpha.16",
+  "toolchain": "0.1.0-alpha.17",
   "source": "src",
   "entry": "main.panack",
   "exports": {},

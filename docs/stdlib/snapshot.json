@@ -1,7 +1,7 @@
 {
   "repository": "sproates/panackelty",
-  "revision": "5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4",
-  "version": "alpha.16",
+  "revision": "03e7a0208a8f8343dc55307b12aeb79ad582e1cc",
+  "version": "alpha.17",
   "documents": [
     {
       "source": "docs/reference/STANDARD_LIBRARY.md",

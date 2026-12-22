@@ -9,6 +9,7 @@ function validate(root = '.') {
   const pin = JSON.parse(fs.readFileSync(path.join(root, 'site/native-release.json')));
   if (!/^\d+\.\d+\.\d+-alpha\.\d+$/.test(pin.version) ||
       fs.readFileSync(path.join(root, 'site/native-release.txt'), 'utf8').trim() !== pin.version ||
+      !/^[a-f0-9]{64}$/.test(pin.installerSha256) ||
       !['linux-x86_64','macos-arm64'].every(platform => /^[a-f0-9]{64}$/.test(pin.sha256?.[platform]))) {
     throw new Error('Invalid or inconsistent native release pin');
   }
@@ -21,15 +22,16 @@ function validate(root = '.') {
   if (!command?.includes(`/panackelty/${source.installerCommit}/scripts/install.sh | sh -s -- --version ${pin.version}`)) {
     throw new Error('Installer must pin its source and selected release');
   }
-  const downloads = [...html.matchAll(/https:\/\/github.com\/sproates\/panackelty\/releases\/download\/v([^\s<]+)/g)];
-  if (downloads.length !== 2 || downloads.some(match => match[1] !== pin.version)) {
+  const downloads = [...html.matchAll(/https:\/\/github.com\/sproates\/panackelty\/releases\/download\/v([^\s<"]+)/g)].map(match=>match[1]);
+  const installer = `${pin.version}/panackelty-${pin.version}-macos-arm64.pkg`;
+  if (downloads.length !== 3 || downloads.filter(value=>value===pin.version).length!==2 || downloads.filter(value=>value===installer).length!==1) {
     throw new Error('Website download targets differ from the promoted release');
   }
   return pin;
 }
 
-async function download(pin, platform, fetcher = fetch) {
-  const filename = `panackelty-${pin.version}-${platform}.tar.gz`;
+async function download(pin, platform, fetcher = fetch, extension = ".tar.gz") {
+  const filename = `panackelty-${pin.version}-${platform}${extension}`;
   const base = `https://github.com/sproates/panackelty/releases/download/v${pin.version}/${filename}`;
   const [archive, checksum] = await Promise.all([base, base + '.sha256'].map(async url => {
     const response = await fetcher(url, {signal: AbortSignal.timeout(60000)});
@@ -56,6 +58,7 @@ async function main() {
   if (!platform) throw new Error('Unsupported released native host');
   // Check both advertised platforms, then execute the matching host release.
   const archives = await Promise.all(['linux-x86_64','macos-arm64'].map(p => download(pin,p)));
+  await download({...pin,sha256:{'macos-arm64':pin.installerSha256}},'macos-arm64',fetch,'.pkg');
   const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'website-release-'));
   try {
     const archive=path.join(temporary,'release.tar.gz');
@@ -69,7 +72,7 @@ async function main() {
     for (const mode of ['all','capabilities']) execFileSync('sh',['tests/site_examples.sh',mode],{
       cwd:root,env:{...process.env,PANACK_SITE_COMMAND:command},stdio:'inherit',
     });
-    console.log(`Verified both download archives and native examples on ${platform}`);
+    console.log(`Verified both archives, the macOS package and native examples on ${platform}`);
   } finally {fs.rmSync(temporary,{recursive:true,force:true});}
 }
 module.exports={validate,download};

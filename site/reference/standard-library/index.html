@@ -11,17 +11,18 @@
 <!-- SITE_HEADER -->
 <main id="main" class="capabilities-page http-docs">
 <section class="capabilities-hero" aria-labelledby="page-title">
-<p class="eyebrow">Alpha.16 · standard library</p>
+<p class="eyebrow">Alpha.17 · standard library</p>
 <h1 id="page-title">Standard library</h1><p class="lede">Find module references and guides, and choose ordinary or async imports.</p>
-<p><strong>These pages describe alpha.16.</strong> Host I/O requires the native toolchain; browser capabilities are limited. <a href="../../api/#stdlib-development">Browse the stdlib guides</a>.</p>
+<p><strong>These pages describe alpha.17.</strong> Host I/O requires the native toolchain; browser capabilities are limited. <a href="../../api/#stdlib-development">Browse the stdlib guides</a>.</p>
 </section>
 <div class="capabilities-layout"><nav class="capabilities-toc" aria-label="On this page"><p class="eyebrow">On this page</p><ul><li class="toc-level-2"><a href="#choose-an-import-keep-the-function-names">Choose an import, keep the function names</a></li>
 <li class="toc-level-2"><a href="#module-map">Module map</a></li>
 <li class="toc-level-2"><a href="#streams-and-owned-resources">Streams and owned resources</a></li>
 <li class="toc-level-2"><a href="#handle-domain-errors">Handle domain errors</a></li>
 <li class="toc-level-2"><a href="#testing-reference">Testing reference</a></li>
-<li class="toc-level-2"><a href="#anonymous-functions-closures-and-state">Anonymous functions, closures and State</a></li></ul></nav>
-<article class="capabilities-content http-docs-content"><p>Find the <strong>alpha.16 standard-library</strong> module for your task, then open its reference for signatures, parameters, results, errors and limits. Install the matching compiler, VM and library together. Host I/O examples require the native toolchain.</p>
+<li class="toc-level-2"><a href="#anonymous-functions-closures-and-state">Anonymous functions, closures and State</a></li>
+<li class="toc-level-2"><a href="#new-in-alpha-17">New in alpha.17</a></li></ul></nav>
+<article class="capabilities-content http-docs-content"><p>Find the <strong>alpha.17 standard-library</strong> module for your task, then open its reference for signatures, parameters, results, errors and limits. Install the matching compiler, VM and library together. Host I/O examples require the native toolchain.</p>
 <h2 id="choose-an-import-keep-the-function-names">Choose an import, keep the function names</h2>
 <pre><code class="language-panack">import stdlib/time as time</code></pre>
 <p>An ordinary function calls <code>time.now()</code> directly. An async function instead uses:</p>
@@ -48,7 +49,9 @@
 <li><a href="../../reference/stdlib-testing-process/">Process helpers</a></li>
 </ul>
 <h2 id="anonymous-functions-closures-and-state">Anonymous functions, closures and State</h2>
-<p>The <a href="../../playbook/callables-and-state/">callable and State guide</a> combines these features in a standalone counter and equivalent async HTTP handlers.</p></article></div>
+<p>The <a href="../../playbook/callables-and-state/">callable and State guide</a> combines these features in a standalone counter and equivalent async HTTP handlers.</p>
+<h2 id="new-in-alpha-17">New in alpha.17</h2>
+<p><a href="../../reference/json/">JSON parsing and encoding</a> preserves exact numeric values. The <a href="../../playbook/language-ergonomics/">language ergonomics guide</a> covers result propagation, Option defaults, records and interpolation.</p></article></div>
 <!-- SITE_CLOSING -->
 </main><!-- SITE_FOOTER -->
 <script src="../../site.js" defer></script>

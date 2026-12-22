@@ -2,7 +2,7 @@
 
 These complete programs combine [anonymous functions](/playbook/anonymous-functions/),
 [closures](/playbook/closures/) and [State](/playbook/state/). Start with those
-pages if the concepts are new to you. These examples require alpha.16. The
+pages if the concepts are new to you. These examples require alpha.17. The
 standalone counter also runs in the matching browser playground; the HTTP
 services require the native toolchain.
 

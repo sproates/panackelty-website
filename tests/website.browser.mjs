@@ -5,14 +5,19 @@ import path from 'node:path';
 const siteRoot=process.env.PLAYGROUND_SITE_DIR;
 if(!siteRoot) throw new Error('PLAYGROUND_SITE_DIR must point at the assembled website');
 const nativeVersion=fs.readFileSync(path.join(siteRoot,'native-release.txt'),'utf8').trim();
-const routes=['/','/capabilities/','/get-started/','/examples/','/explain/','/under-the-hood/','/roadmap/','/releases/','/previous-releases/','/api/','/reference/http-client/','/reference/http-server/','/playbook/http-server/'];
+const routes=['/','/capabilities/','/get-started/','/examples/','/explain/','/under-the-hood/','/roadmap/','/releases/','/previous-releases/','/api/','/reference/http-client/','/reference/http-server/','/playbook/http-server/',"/reference/html/","/reference/crawl/","/reference/crawl-policies/","/reference/crawl-report/","/reference/crawl-frontier/","/reference/http-url/","/playbook/html/","/playbook/crawl/","/reference/json/","/playbook/language-ergonomics/","/playbook/concurrency/","/playbook/projects/","/playbook/applications/","/playbook/share-a-tool/","/playbook/toolchain/","/playbook/developer-tools/"];
 test('editorial pages have consistent clean navigation at desktop and phone widths',async({page})=>{
   for(const width of [1280,390]){
     await page.setViewportSize({width,height:844});
     for(const route of routes){
       await page.goto(route);
       await expect(page.locator('h1')).toHaveCount(1);
-      await expect(page.locator('[aria-current="page"]')).toHaveCount(1);
+      await expect(page.locator('header [aria-current="page"], footer [aria-current="page"]')).toHaveCount(1);
+      const releaseNavigation = page.getByRole('navigation',{name:'Release reference and guides'});
+      if (await releaseNavigation.count()) {
+        await expect(releaseNavigation.locator('[aria-current="page"]')).toHaveCount(1);
+        await expect(releaseNavigation.locator('[aria-current="page"]')).toHaveAttribute('href','../../'+route.slice(1));
+      }
       await expect(page.getByRole('link',{name:'Try it online',exact:true})).toBeVisible();
       const dimensions=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,offenders:[...document.body.querySelectorAll('*')].map(element=>{const rect=element.getBoundingClientRect();return {tag:element.tagName,className:typeof element.className==='string'?element.className:'',text:element.innerText?.slice(0,60),left:Math.round(rect.left),right:Math.round(rect.right)}}).filter(element=>element.right>innerWidth+1).sort((a,b)=>b.right-a.right).slice(0,8)}));
       expect(dimensions.page,`${route} overflows at ${dimensions.viewport}px: ${JSON.stringify(dimensions.offenders)}`).toBeLessThanOrEqual(dimensions.viewport);
@@ -34,10 +39,10 @@ test('editorial pages have consistent clean navigation at desktop and phone widt
 });
 test('release availability and copy controls remain explicit',async({page,context,browserName})=>{
   await page.goto('/roadmap/');
-  await expect(page.locator('#available-now')).toContainText('Native alpha.16.');
-  await expect(page.locator('#alpha-16')).toHaveCount(1);
-  await expect(page.locator('#next-release')).toContainText('Alpha.17');
-  await expect(page.locator('#next-release')).toContainText('not released');
+  await expect(page.locator('#available-now')).toContainText('Alpha.17: build useful programs.');
+  await expect(page.locator('#alpha-17')).toHaveCount(1);
+  await expect(page.locator('#alpha-18')).toContainText('Alpha.18');
+  await expect(page.locator('#alpha-18')).toContainText('not released');
   await expect(page.locator('#first-non-alpha')).toContainText('not released');
   await page.getByRole('link', {name:'Explore previous releases →'}).click();
   await expect(page.locator('#alpha-15')).toContainText('Previously released');

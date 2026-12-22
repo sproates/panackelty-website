@@ -40,3 +40,5 @@ for page in capabilities get-started examples explain under-the-hood roadmap pre
 done
 node "$(dirname "$0")/inline_playground_styles.cjs" "$destination/playground/index.html"
 node "$(dirname "$0")/articles.cjs" "$(dirname "$site")" "$destination"
+
+node "$(dirname "$0")/release_docs.cjs" --site "$destination"

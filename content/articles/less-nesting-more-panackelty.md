@@ -10,6 +10,9 @@ tags:
   - alpha.17
 ---
 
+> Update, 22 December 2026: These changes are now available in alpha.17. [Install the release](/get-started/) or read the [complete language ergonomics guide](/playbook/language-ergonomics/). The browser playground also uses alpha.17; native file and HTTP examples need the installed toolchain. The original preview follows.
+
+
 Writing the filesystem examples made something rather obvious: a short sequence of operations could turn into a lot of nested code. Write a file, read it back, decode the bytes. Each operation could fail, so each successful branch contained another `match`.
 
 The types told us what could go wrong. Following what the program actually did took more effort than it should.

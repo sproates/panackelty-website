@@ -55,6 +55,22 @@ test('sitemap lists the canonical public website routes once', () => {
     'https://panackelty.com/playbook/anonymous-functions/',
     'https://panackelty.com/playbook/closures/',
     'https://panackelty.com/playbook/state/',
+    'https://panackelty.com/reference/html/',
+    'https://panackelty.com/reference/crawl/',
+    'https://panackelty.com/reference/crawl-policies/',
+    'https://panackelty.com/reference/crawl-report/',
+    'https://panackelty.com/reference/crawl-frontier/',
+    'https://panackelty.com/reference/http-url/',
+    'https://panackelty.com/playbook/html/',
+    'https://panackelty.com/playbook/crawl/',
+    'https://panackelty.com/reference/json/',
+    'https://panackelty.com/playbook/language-ergonomics/',
+    'https://panackelty.com/playbook/concurrency/',
+    'https://panackelty.com/playbook/projects/',
+    'https://panackelty.com/playbook/applications/',
+    'https://panackelty.com/playbook/share-a-tool/',
+    'https://panackelty.com/playbook/toolchain/',
+    'https://panackelty.com/playbook/developer-tools/',
   ]);
   assert.equal(new Set(urls).size, urls.length);
   for (const url of urls) assert.match(url, /^https:\/\/panackelty\.com\//);

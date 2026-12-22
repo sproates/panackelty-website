@@ -3,15 +3,15 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
-const {documents,readSnapshot,rewrite,render,preview}=require('../scripts/html_crawl_docs.cjs');
-const directory=path.resolve(__dirname,'../docs/html-crawl');
+const {documents,readSnapshot,rewrite,render,preview}=require('../scripts/release_docs.cjs');
+const directory=path.resolve(__dirname,'../docs/release');
 const home=fs.readFileSync(path.resolve(__dirname,'../site/index.html'),'utf8');
 const decode=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 
-test('all nine complete references and playbooks render with code, tables and valid local anchors',()=>{
+test('all seventeen complete references and playbooks render with code, tables and valid local anchors',()=>{
   const {metadata,sources}=readSnapshot();
   const pages=new Map(documents.map(d=>['/'+d.route+'/',render(d,metadata,sources,home)]));
-  assert.equal(pages.size,9);
+  assert.equal(pages.size,17);
   for(const doc of documents){
     const html=pages.get('/'+doc.route+'/');
     assert.doesNotMatch(html,/preview|unreleased|local draft|Prepared for alpha/i);
@@ -31,7 +31,7 @@ test('all nine complete references and playbooks render with code, tables and va
     const blocks=[...html.matchAll(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/g)].map(m=>decode(m[1]).trimEnd());
     for(const [,source] of sources[doc.source].matchAll(/```[^\n]*\n([\s\S]*?)\n```/g)) assert(blocks.includes(source.trimEnd()),doc.route+' changed code');
     assert(html.includes('capabilities-toc'));
-    assert.doesNotMatch(html,/&lt;!-- (?:example:|end-example)/);
+    assert.doesNotMatch(html,/&lt;!-- (?:example:|output:|end-example)/);
   }
   assert.match(pages.get('/reference/html/'),/<table><thead>/);
   assert.match(pages.get('/reference/crawl-policies/'),/fetch_outcome/);
@@ -54,7 +54,7 @@ test('snapshot rejects changed content, route metadata and missing document inve
     assert.throws(()=>readSnapshot(temporary),/route mismatch/);
     delete metadata.documents;
     fs.writeFileSync(manifest,JSON.stringify(metadata));
-    assert.throws(()=>readSnapshot(temporary),/Invalid HTML/);
+    assert.throws(()=>readSnapshot(temporary),/Invalid Release documentation/);
   } finally {fs.rmSync(temporary,{recursive:true,force:true});}
 });
 
@@ -76,10 +76,13 @@ test('review sharing metadata uses the supplied LAN origin without a visible rel
   assert.doesNotMatch(html,/preview|unreleased|local draft/i);
 });
 
-test('rendering is held outside production assembly',()=>{
+test('production assembly includes release pages while preview stays isolated',()=>{
   assert.throws(()=>preview('site'),/existing build/);
   assert.throws(()=>preview('build/nonexistent-html-crawl-test'),/existing build/);
   const assembly=fs.readFileSync(path.resolve(__dirname,'../scripts/assemble_site.sh'),'utf8');
-  assert.doesNotMatch(assembly,/html_crawl_docs|docs\/html-crawl/);
-  for(const doc of documents.filter(d=>d.route!=='reference/http-client')) assert(!fs.existsSync(path.resolve(__dirname,'../site',doc.route)),doc.route+' entered production');
+  assert.match(assembly,/release_docs.cjs/);
+  const {metadata,sources}=readSnapshot();
+  const html=render(documents[0],metadata,sources,home,'https://panackelty.com',true);
+  assert.match(html,/rel="canonical" href="https:\/\/panackelty.com\/reference\/html\/"/);
+  assert.doesNotMatch(html,/noindex/);
 });
