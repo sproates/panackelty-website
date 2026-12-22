@@ -1,8 +1,9 @@
 ---
 title: While one request waits
 summary: How Panackelty keeps useful work moving, and what its workers own.
-status: draft
-previewOrder: 3
+status: published
+date: 2026-12-22
+publishedAt: 2026-12-22T22:08:00Z
 tags:
   - concurrency
   - workers

@@ -1,8 +1,9 @@
 ---
 title: From HTML to something useful
 summary: A pure HTML parser, an owned crawler, and the small handler that connects them.
-status: draft
-previewOrder: 2
+status: published
+date: 2026-12-22
+publishedAt: 2026-12-22T22:08:01Z
 tags:
   - HTML
   - crawling
