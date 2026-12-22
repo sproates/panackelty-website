@@ -11,7 +11,7 @@
 <!-- SITE_HEADER -->
 <main id="main" class="capabilities-page http-docs">
 <section class="capabilities-hero" aria-labelledby="page-title">
-<p class="eyebrow">API reference · alpha.16</p>
+<p class="eyebrow">API reference · alpha.17</p>
 <h1 id="page-title">HTTP Client</h1><p class="lede">GET requests, response types and errors for the native HTTP client.</p>
 <p>Want to get started quickly? See the <a href="../../playbook/http-server/">HTTP Server Playbook</a></p>
 </section>
@@ -19,6 +19,9 @@
 <nav class="capabilities-toc" aria-label="On this page"><p class="eyebrow">On this page</p><ul><li class="toc-level-2"><a href="#diagnostic-async-client">Diagnostic async client</a></li>
 <li class="toc-level-2"><a href="#import-and-dependency">Import and dependency</a></li>
 <li class="toc-level-2"><a href="#get">get</a></li>
+<li class="toc-level-2"><a href="#post">post</a></li>
+<li class="toc-level-2"><a href="#post-with-limits">post_with_limits</a></li>
+<li class="toc-level-2"><a href="#get-identified">get_identified</a></li>
 <li class="toc-level-2"><a href="#get-with-limits">get_with_limits</a></li>
 <li class="toc-level-2"><a href="#clientlimits">ClientLimits</a></li>
 <li class="toc-level-2"><a href="#response-and-header">Response and Header</a></li>
@@ -29,11 +32,11 @@
 <li class="toc-level-2"><a href="#alpha-16-detailed-errors">Alpha.16: detailed errors</a></li>
 <li class="toc-level-3"><a href="#httpclienterror">HttpClientError</a></li>
 <li class="toc-level-3"><a href="#httpclienterror-render">HttpClientError.render()</a></li></ul></nav>
-<article class="capabilities-content http-docs-content"><p><strong>API stability during alpha:</strong> APIs may change between alpha releases without advance notice. This reference follows the latest release; earlier alpha versions aren&#39;t maintained. Versioned documentation starts with the first non-alpha release.</p>
-<p>Use <code>http/client/async</code> to make HTTP or HTTPS GET requests from a native Panackelty program. The client checks TLS certificates and hostnames, limits response sizes and returns errors as values. It isn&#39;t available in the browser playground.</p>
+<article class="capabilities-content http-docs-content"><p><strong>API stability during alpha:</strong> APIs may change between alpha releases without advance notice. This repository reference follows its package source; use a matching toolchain. Earlier alpha versions aren&#39;t maintained. Versioned documentation starts with the first non-alpha release.</p>
+<p>Use <code>http/client/async</code> to make HTTP or HTTPS GET and POST requests from a native Panackelty program. The client checks TLS certificates and hostnames, limits response sizes and returns errors as values. It isn&#39;t available in the browser playground.</p>
 <p>For incoming requests, see the <a href="../../reference/http-server/">Server Reference</a> and <a href="../../playbook/http-server/">Server Playbook</a>.</p>
 <h2 id="diagnostic-async-client">Diagnostic async client</h2>
-<p>Use <code>http/client/async</code> when you need diagnostic errors, including available transport and TLS details. Both imports are async clients and share the request, response and limit contracts below. They differ in their error type; see <a href="../../reference/http-client/#alpha-16-detailed-errors">HttpClientError</a>.</p>
+<p>Use <code>http/client/async</code> when you need diagnostic errors, including available transport and TLS details. Both imports are async clients and share the GET response and limit contracts below. POST is available only through the diagnostic import. The imports differ in their error type; see <a href="../../reference/http-client/#alpha-16-detailed-errors">HttpClientError</a>.</p>
 <h2 id="import-and-dependency">Import and dependency</h2>
 <pre><code class="language-panack">import http/client/async as client</code></pre>
 <p>The compatibility import is <code>import http/client as client</code>. It returns <code>HttpError</code> directly instead of <code>HttpClientError</code>.</p>
@@ -50,6 +53,34 @@
 <p>Send one GET request and wait for the response. Call it with <code>await</code> from an async function. <code>url</code> must be a supported absolute HTTP or HTTPS URL.</p>
 <p>The default timeout is 10 seconds, with up to 64 KiB of response headers and 1 MiB of response body. A valid response returns <code>Ok(Response)</code>, including HTTP errors such as 404 or 500. Check <code>response.status</code> to decide what those mean for your application.</p>
 <p><strong>Errors:</strong> Network, URL and protocol failures return <code>Error</code>. The diagnostic client wraps the <a href="../../reference/http-client/#httperror">HttpError</a> category in <code>HttpClientError</code>; the compatibility client returns that category directly.</p>
+<h2 id="post">post</h2>
+<p>Added for alpha.17; available through <code>http/client/async</code>.</p>
+<pre><code class="language-panack">async post(url: Str, body: Bytes, content_type: Str): Result[Response,HttpClientError]</code></pre>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>url: Str</code>: a supported absolute HTTP or HTTPS URL.</li>
+<li><code>body: Bytes</code>: the complete request body; empty bodies are valid. The encoded request, including headers and body, must fit within 64 KiB.</li>
+<li><code>content_type: Str</code>: 1–256 printable ASCII characters, sent as <code>Content-Type</code>. Control characters, including CR and LF, are rejected.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Ok(Response)</code> for a complete HTTP response, including HTTP error statuses. Defaults are 10 seconds, 64 KiB of response headers and 1 MiB of response body. The client adds a byte-counted <code>Content-Length</code>, sends one POST and closes the connection. It does not follow redirects or retry the request.</p>
+<p><strong>Errors:</strong> <code>InvalidRequest</code> for an oversized encoded request or invalid content type; otherwise the diagnostic client&#39;s URL, transport and protocol errors. The client does not interpret the body or validate a media-type grammar beyond the header safety bounds. JSON serialization and application contracts belong to the caller.</p>
+<pre><code class="language-panack">response &lt;- await client.post(url, encoded_json.encode_utf8(), &quot;application/json&quot;)</code></pre>
+<p>See the <a href="https://github.com/sproates/panackelty/blob/d0aa2ad25fcd988b80017b99fb8c730db8f04ec3/docs/guides/TYPED_HTTP.md">typed HTTP guide</a> for a complete two-service use.</p>
+<h2 id="post-with-limits">post_with_limits</h2>
+<pre><code class="language-panack">async post_with_limits(url: Str, body: Bytes, content_type: Str, limits: ClientLimits): Result[Response,HttpClientError]</code></pre>
+<p><strong>Parameters:</strong> the same URL, body and content type as <code>post</code>, plus <code>limits: ClientLimits</code> for the timeout, response-header and response-body bounds. These limits do not change the 64 KiB maximum for the complete encoded request.</p>
+<p><strong>Returns:</strong> the same <code>Result[Response,HttpClientError]</code> as <code>post</code>.</p>
+<p><strong>Errors:</strong> the same errors as <code>post</code>, plus <code>InvalidLimits</code> for a zero or out-of-range limit. Response-bound violations return <code>LimitExceeded</code>.</p>
+<pre><code class="language-panack">response &lt;- await client.post_with_limits(url, body, &quot;application/json&quot;,
+  client.ClientLimits(2000, 8192, 4096))</code></pre>
+<h2 id="get-identified">get_identified</h2>
+<p>Added for alpha.17; not provided by alpha.16.</p>
+<pre><code class="language-panack">async get_identified(url: Str, limits: ClientLimits, agent: Str): Result[Response,HttpClientError]</code></pre>
+<p>Available through <code>http/client/async</code>, including its crawler re-export.</p>
+<p><strong>Parameters:</strong> <code>url</code> is an absolute supported HTTP(S) URL; <code>limits</code> supplies timeout/header/body bounds as for <code>get_with_limits</code>; <code>agent</code> is an optional User-Agent value, at most 256 printable ASCII bytes. An empty value omits the header. The narrower crawler product-token rule belongs to crawl site policy.</p>
+<p><strong>Returns:</strong> a complete bounded response, including HTTP error statuses. It does not follow crawler scope, robots or pacing policy merely because it is called through <code>crawl.client</code>.</p>
+<p><strong>Errors:</strong> the same transport/protocol/limit errors as <code>get_with_limits</code>, plus <code>InvalidRequest</code> for an oversized agent or control/non-ASCII characters, including CR/LF. There is no partial response on failure.</p>
+<pre><code class="language-panack">response &lt;- await client.get_identified(url, client.ClientLimits(3000,8192,65536), &quot;MyTool&quot;)</code></pre>
 <h2 id="get-with-limits">get_with_limits</h2>
 <pre><code class="language-panack">async get_with_limits(url: Str, limits: ClientLimits): Result[Response,HttpClientError]</code></pre>
 <p>With the compatibility <code>http/client</code> import:</p>
@@ -148,7 +179,7 @@ async main(): Unit {
   &quot;package&quot;: &quot;examples.http_client&quot;,
   &quot;version&quot;: &quot;0.1.0&quot;,
   &quot;language&quot;: &quot;modules-v1&quot;,
-  &quot;toolchain&quot;: &quot;0.1.0-alpha.16&quot;,
+  &quot;toolchain&quot;: &quot;0.1.0-alpha.17&quot;,
   &quot;source&quot;: &quot;src&quot;,
   &quot;entry&quot;: &quot;main.panack&quot;,
   &quot;exports&quot;: {},
@@ -178,7 +209,7 @@ async main(): Unit {
 <p>None.</p>
 <p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation with available endpoint and transport details.</p>
 <p>Pure. Match <code>kind</code> for control flow; do not parse the rendered wording.</p>
-<p>The diagnostic import was added in alpha.16. The original <code>http/client</code> and blocking <code>http/stream</code> remain compatible. Try the complete <a href="https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/examples/network/http_diagnostic_client/README.md">diagnostic client example</a>.</p></article>
+<p>The diagnostic import was added in alpha.16. The original <code>http/client</code> and blocking <code>http/stream</code> remain compatible. Try the complete <a href="https://github.com/sproates/panackelty/blob/d0aa2ad25fcd988b80017b99fb8c730db8f04ec3/examples/network/http_diagnostic_client/README.md">diagnostic client example</a>.</p></article>
 </div>
 <!-- SITE_CLOSING -->
 </main>

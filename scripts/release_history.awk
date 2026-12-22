@@ -49,7 +49,7 @@ function finish() {
     finish(); body=""; entries=0
     if($0=="## Unreleased") { version="Unreleased"; if(sections) error("Unreleased must be first") }
     else {
-        if(NF!=4 || $2 !~ /^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$/ || $3!="—" || $4 !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) error("invalid version/date heading")
+        if(NF!=4 || $2 !~ /^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$/ || ($3!="—" && $3!="-") || $4 !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) error("invalid version/date heading")
         version=$2; date=$4
         if(date < "2000-01-01" || substr(date,6,2)<"01" || substr(date,6,2)>"12" || substr(date,9,2)<"01" || substr(date,9,2)>"31") error("invalid date")
         year=substr(date,1,4)+0; month=substr(date,6,2)+0; day=substr(date,9,2)+0

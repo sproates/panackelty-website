@@ -1,6 +1,6 @@
 # Working with async resources
 
-This guide and its examples require the **native alpha.16 toolchain**.
+This guide and its examples require the **native alpha.17 toolchain**.
 They use named functions and pass resource handles explicitly.
 
 ## Choose the resource API when input arrives in pieces

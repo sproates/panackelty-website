@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "repository": "sproates/panackelty",
+  "revision": "d0aa2ad25fcd988b80017b99fb8c730db8f04ec3",
+  "dirty": false,
+  "release": "alpha.17",
+  "publication": "release",
+  "documents": [
+    {
+      "source": "docs/reference/html.md",
+      "route": "reference/html",
+      "title": "HTML reference",
+      "intro": "Parsing, selectors, opaque values and diagnostics.",
+      "name": "html.md",
+      "sha256": "3038f14745eb143c127f875823bba984ab07f25cb7b2b66bc6b1ce199171bb9a"
+    },
+    {
+      "source": "docs/reference/crawl.md",
+      "route": "reference/crawl",
+      "title": "Crawler reference",
+      "intro": "Typed handlers, routes, delivery and finalisation.",
+      "name": "crawl.md",
+      "sha256": "b5c5faa931ed9331740e2ac9a7cc642d7944ae0206ce8b57509c21f7f5aef98d"
+    },
+    {
+      "source": "docs/reference/crawl-policy.md",
+      "route": "reference/crawl-policies",
+      "title": "Crawl fetch and policies",
+      "intro": "Redirects, robots, pacing, retries and origin scopes.",
+      "name": "crawl-policy.md",
+      "sha256": "6c03b5e91706a43f1b7b7ff662b7ecc973eaaa62c730347f185a7138153a94d1"
+    },
+    {
+      "source": "docs/reference/crawl-report.md",
+      "route": "reference/crawl-report",
+      "title": "Crawl reports",
+      "intro": "Terminal outcomes, accounting and partial success.",
+      "name": "crawl-report.md",
+      "sha256": "1dfdcca704cfeb24a9a6f7bb5b9c6a1cc2e25fdbcdda45a178bd07a1bcd59188"
+    },
+    {
+      "source": "docs/reference/crawl-frontier.md",
+      "route": "reference/crawl-frontier",
+      "title": "Crawl frontier",
+      "intro": "Pure same-origin FIFO admission and deduplication.",
+      "name": "crawl-frontier.md",
+      "sha256": "29324ca603a3c423f0dc3411df48eb8700ab7a3c3c7d61caa596ec1404666965"
+    },
+    {
+      "source": "docs/reference/http-url.md",
+      "route": "reference/http-url",
+      "title": "HTTP URL reference",
+      "intro": "Parse, normalise and resolve supported HTTP URLs.",
+      "name": "http-url.md",
+      "sha256": "87e75199a9b8ea536a43c783be63c26654b6bdd0358a44d4007a27476aa8cdda"
+    },
+    {
+      "source": "docs/reference/http-client.md",
+      "route": "reference/http-client",
+      "title": "HTTP client reference",
+      "intro": "Fetch pages with explicit limits and diagnostic errors.",
+      "name": "http-client.md",
+      "sha256": "71da0c3bfe82e17ad94ac5797af8a9d3ad44798c04f4ac2ded951d8503d26987"
+    },
+    {
+      "source": "docs/guides/HTML_EXTRACTION.md",
+      "route": "playbook/html",
+      "title": "HTML extraction playbook",
+      "intro": "Extract products and nested sections from saved HTML.",
+      "name": "HTML_EXTRACTION.md",
+      "sha256": "b1c14812bc8a795fc4908adae3e39f641949b5c0605cb6cb5e7046c48abd7775"
+    },
+    {
+      "source": "docs/guides/CRAWLING.md",
+      "route": "playbook/crawl",
+      "title": "Crawler playbook",
+      "intro": "Run a concurrent catalogue crawl and export JSON Lines.",
+      "name": "CRAWLING.md",
+      "sha256": "ba795e652abf59efd380ff67f724fef7f0f8090af89efba2bbfd51912f99d64f"
+    },
+    {
+      "source": "docs/reference/json.md",
+      "route": "reference/json",
+      "title": "JSON reference",
+      "intro": "Parse and write JSON with exact numbers and explicit limits.",
+      "name": "json.md",
+      "sha256": "7c930824c8577e77e7c389e06035d562436f52305ca373d1f261bd861f3d1578"
+    },
+    {
+      "source": "docs/guides/LANGUAGE_ERGONOMICS.md",
+      "route": "playbook/language-ergonomics",
+      "title": "Language ergonomics",
+      "intro": "Propagate and recover, build records and write clearer expressions.",
+      "name": "LANGUAGE_ERGONOMICS.md",
+      "sha256": "65ef86d334b3a71a50acd0e92a2330e105f9a08f67bcb82deb2ed90c0ae30462"
+    },
+    {
+      "source": "docs/guides/CONCURRENCY.md",
+      "route": "playbook/concurrency",
+      "title": "Concurrency",
+      "intro": "Compose bounded concurrent operations with explicit ownership.",
+      "name": "CONCURRENCY.md",
+      "sha256": "02486b142056c7a238b3132fd83b26455fc2eb3f91fba4f7991b47aab491fd57"
+    },
+    {
+      "source": "docs/guides/PROJECTS.md",
+      "route": "playbook/projects",
+      "title": "Create and run projects",
+      "intro": "Start a project or HTTP service and run it through panack.",
+      "name": "PROJECTS.md",
+      "sha256": "a17b0988c9807b1206a7a73d65aba8ceff16aa277d3a0b262ae5b714f13545ef"
+    },
+    {
+      "source": "docs/guides/APPLICATIONS.md",
+      "route": "playbook/applications",
+      "title": "Install and manage tools",
+      "intro": "Install, update, repair and roll back named applications.",
+      "name": "APPLICATIONS.md",
+      "sha256": "a5af374666f31e2fd4e62fde71ef96757d93f44e9dc9e57452018b6104c709a9"
+    },
+    {
+      "source": "docs/guides/SHARE_A_TOOL.md",
+      "route": "playbook/share-a-tool",
+      "title": "Share a tool",
+      "intro": "Package a useful program and give users a simple installation command.",
+      "name": "SHARE_A_TOOL.md",
+      "sha256": "832253f355253aae2aaecaa59936d52f148804cca5699ab6d5396eaee6ce73da"
+    },
+    {
+      "source": "docs/guides/TOOLCHAIN.md",
+      "route": "playbook/toolchain",
+      "title": "Manage the toolchain",
+      "intro": "Install releases, select a version and recover interrupted work.",
+      "name": "TOOLCHAIN.md",
+      "sha256": "ceb54ed68be4c181dbfc7c4269b3c7476cb789594d7c6d17fd275086e0fa5c97"
+    },
+    {
+      "source": "docs/guides/DEVELOPER_TOOLS.md",
+      "route": "playbook/developer-tools",
+      "title": "Build developer tools",
+      "intro": "Complete file-discovery, subprocess and small build-tool programs.",
+      "name": "DEVELOPER_TOOLS.md",
+      "sha256": "3af8f0159af08cef5602e3158b08df7855379bc7b57958642e2dea673bfffa0e"
+    }
+  ]
+}

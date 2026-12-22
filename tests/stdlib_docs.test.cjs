@@ -8,7 +8,7 @@ test('stdlib release pages retain exact examples and resolve local anchors',()=>
   run(true);
   for(const doc of documents){
     const html=fs.readFileSync(`site/${doc.route}/index.html`,'utf8');
-    assert.match(html,/These pages describe alpha\.16/);
+    assert.match(html,/These pages describe alpha\.17/);
     assert(!html.includes('\u0000'));
     const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
     assert.equal(new Set(ids).size,ids.length);

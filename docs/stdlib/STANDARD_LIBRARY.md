@@ -1,6 +1,6 @@
 # Standard library
 
-Find the **alpha.16 standard-library** module for your task, then open its
+Find the **alpha.17 standard-library** module for your task, then open its
 reference for signatures, parameters, results, errors and limits. Install the matching
 compiler, VM and library together. Host I/O examples require the native toolchain.
 
@@ -96,3 +96,9 @@ See the [migration guide](/playbook/stdlib-migration/) when replacing compatibil
 
 The [callable and State guide](../../docs/guides/CALLABLES_AND_STATE.md) combines
 these features in a standalone counter and equivalent async HTTP handlers.
+
+## New in alpha.17
+
+[JSON parsing and encoding](/reference/json/) preserves exact numeric values.
+The [language ergonomics guide](/playbook/language-ergonomics/) covers result
+propagation, Option defaults, records and interpolation.

@@ -22,16 +22,19 @@ Previous release summaries live at `/previous-releases/`, preserving the older
 roadmap text while the roadmap describes the current release and upcoming work.
 All pages use the homepage-owned shared navigation and footer.
 
-## Standard library development documentation
+## Release documentation
 
-The alpha.16 stdlib pages use a reviewed core snapshot in
+The alpha.17 stdlib pages use a reviewed core snapshot in
 [docs/stdlib](docs/stdlib/README.md). Update the snapshot and run
 `node scripts/stdlib_docs.cjs` to regenerate the reference and guide pages. Module references include signatures,
 parameters, results, behaviour and errors directly on the site; GitHub links are
 supplementary implementation references.
 `make check` verifies generated content, complete examples and local links.
-These pages are explicitly development documentation; they do not advance the
-native release or browser playground pins.
+The reference is promoted with the native and browser release pins. The 75
+recorded signatures and existing public stdlib implementations are unchanged
+from alpha.16. Alpha.17 JSON, HTML and crawler references and practical language,
+concurrency, project and application guides live in [docs/release](docs/release/README.md).
+Assembly renders those reviewed snapshots into their public routes.
 
 ## Develop and preview
 

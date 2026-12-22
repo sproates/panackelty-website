@@ -16,6 +16,7 @@ test('installer and advertised native downloads remain on the reviewed release',
   const source=JSON.parse(fs.readFileSync('release-source.json'));
   assert.equal(pin.version,fs.readFileSync('site/native-release.txt','utf8').trim());
   for (const html of [original.replaceAll(source.installerCommit,'main'),
+    original.replace(`panackelty-${pin.version}-macos-arm64.pkg`,'wrong.pkg'),
     original.replace(`| sh -s -- --version ${pin.version}`,'| sh'),
     original.replace(`releases/download/v${pin.version}`,'releases/download/v999.0.0-alpha.1')]) {
     fs.writeFileSync(path.join(root,'site/get-started/index.html'),html);
