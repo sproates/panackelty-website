@@ -369,3 +369,12 @@ and deletion, failed/skipped gates and manual artifact reuse. No product runtime
 or release pins change. PR #79 merged on 23 November after its checks passed.
 Subsequent alpha.16 article publications exercised the focused route and exact-tree
 artifact reuse; this workflow change is delivered.
+
+## Alpha.19 maintenance promotion
+
+Promote native downloads and installation to alpha.19 and document alpha.18 and
+alpha.19 in release history. The language/runtime implementation and playground
+remain at alpha.17. Existing native release and HTTP-consumer evidence is reused;
+focused download, example, assembly and browser smoke checks protect this website
+promotion. Publication and live verification remain pending owner approval.
+See [the scope and evidence](docs/RELEASE_PROMOTION.md).

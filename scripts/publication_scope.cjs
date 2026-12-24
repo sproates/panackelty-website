@@ -51,11 +51,50 @@ function editorialExpectationOnly(before,after) {
   return after===before.replaceAll("page.locator('#alpha-18')","page.locator('#future-alpha-releases')")
     .replace("toContainText('Alpha.18')","toContainText('Future alpha releases.')");
 }
+const nativePaths=new Set([
+  'site/native-release.json','site/native-release.txt','release-source.json','CHANGELOG.md',
+  'site/index.html','site/get-started/index.html','site/roadmap/index.html',
+  'README.md','CONTRIBUTING.md','ROADMAP.md','docs/RELEASE_PROMOTION.md',
+  'scripts/publication_scope.cjs','tests/publication_scope.test.cjs',
+  'tests/website.browser.mjs','.github/workflows/check.yml'
+]);
+function nativePromotion(paths,base,head,git) {
+  if(!paths.every(p=>nativePaths.has(p))) return false;
+  const read=(ref,file)=>git(['show',`${ref}:${file}`]);
+  const before=JSON.parse(read(base,'site/native-release.json'));
+  const after=JSON.parse(read(head,'site/native-release.json'));
+  const oldSource=JSON.parse(read(base,'release-source.json'));
+  const source=JSON.parse(read(head,'release-source.json'));
+  if(before.version===after.version || !/^0\.1\.0-alpha\.\d+$/.test(after.version)) return false;
+  if(read(head,'site/native-release.txt').trim()!==after.version) return false;
+  if(!['linux-x86_64','macos-arm64'].every(p=>/^[a-f0-9]{64}$/.test(after.sha256?.[p])) || !/^[a-f0-9]{64}$/.test(after.installerSha256)) return false;
+  if(source.repository!==oldSource.repository || source.notes!==oldSource.notes || source.documentationCommit!==oldSource.documentationCommit || ![source.commit,source.installerCommit].every(s=>/^[a-f0-9]{40}$/.test(s))) return false;
+  for(const file of ['site/playground.json','preview-tool.json','.github/workflows/browser-validation.yml']) if(read(base,file)!==read(head,file)) return false;
+  for(const file of paths) {
+    for(const ref of [base,head]) {
+      const entry=git(['ls-tree',ref,'--',file]);
+      if(!entry.startsWith('100644 blob ') && !(file==='docs/RELEASE_PROMOTION.md' && ref===base && !entry)) return false;
+    }
+    if(['site/index.html','site/get-started/index.html'].includes(file)) {
+      const normalised=read(base,file).replaceAll(before.version,after.version)
+        .replaceAll(before.version.replace('0.1.0-',''),after.version.replace('0.1.0-',''))
+        .replaceAll(oldSource.installerCommit,source.installerCommit);
+      if(file==='site/get-started/index.html' ? normalised!==read(head,file) : !contentOnly(file,normalised,read(head,file))) return false;
+    } else if(file==='site/roadmap/index.html' && !contentOnly(file,read(base,file),read(head,file))) return false;
+    else if(file==='tests/website.browser.mjs') {
+      const expected=read(base,file).replace("toContainText('Alpha.17: build useful programs.')","toContainText('Alpha.19: independent HTTP tools.')");
+      if(read(head,file)!==expected) return false;
+    }
+  }
+  return true;
+}
+
 function select(base,head,git=args=>execFileSync('git',args,{encoding:'utf8'})) {
   if (![base,head].every(x=>/^[a-f0-9]{40}$/.test(x||'')) || /^0+$/.test(base)) return 'full';
   try {
     const paths=git(['diff','--name-only','--no-renames','-z',base,head]).split('\0').filter(Boolean);
     if(!paths.length) return 'full';
+    try { if(nativePromotion(paths,base,head,git)) return 'native'; } catch {}
     const articles=paths.every(p=>/^(content\/articles|drafts)\/[a-z0-9][a-z0-9-]*\.md$/.test(p));
     if(!articles && !paths.every(p=>roadmapPaths.has(p))) return 'full';
     for (const ref of [base,head]) for (const p of paths) {

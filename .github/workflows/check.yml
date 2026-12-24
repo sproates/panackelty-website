@@ -77,7 +77,12 @@ jobs:
         env:
           SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           SCOPE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: echo "mode=$(node scripts/browser_scope.cjs)" >> "$GITHUB_OUTPUT"
+        run: |
+          if [ "${{ needs.reuse.outputs.scope }}" = native ]; then
+            echo 'mode=smoke' >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=$(node scripts/browser_scope.cjs)" >> "$GITHUB_OUTPUT"
+          fi
       - name: Read pinned preview tool revision
         if: needs.reuse.outputs.scope == 'full'
         id: preview-tool
@@ -100,8 +105,21 @@ jobs:
         run: |
           make -C build/preview-tool-source -j2 install PREFIX="$GITHUB_WORKSPACE/build/preview-tool"
           echo "PANACK_HTTP_SERVER=$GITHUB_WORKSPACE/build/preview-tool/bin/panack-http-server" >> "$GITHUB_ENV"
+      - name: Acquire the published native preview tool
+        if: needs.reuse.outputs.scope == 'native'
+        shell: bash
+        run: |
+          node -e 'require("./scripts/check_native_release.cjs").validate()'
+          version=$(node -p 'require("./site/native-release.json").version')
+          revision=$(node -p 'require("./release-source.json").installerCommit')
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --location --show-error "https://raw.githubusercontent.com/sproates/panackelty/$revision/scripts/install.sh" -o "$RUNNER_TEMP/native-install.sh"
+          native_home="$RUNNER_TEMP/native-preview-home"
+          HOME="$native_home" sh "$RUNNER_TEMP/native-install.sh" --version "$version" --no-configure-path --bin-dir "$native_home/bin"
+          mkdir -p build/preview-tool
+          cp -R "$native_home/.local/opt/panackelty-installer/current/." build/preview-tool/
+          echo "PANACK_HTTP_SERVER=$GITHUB_WORKSPACE/build/preview-tool/bin/panack-http-server" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v7
-        if: needs.reuse.outputs.scope == 'full'
+        if: needs.reuse.outputs.scope == 'full' || needs.reuse.outputs.scope == 'native'
         with:
           name: preview-tool
           overwrite: true
@@ -109,7 +127,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - run: make check
-        if: needs.reuse.outputs.scope == 'full'
+        if: needs.reuse.outputs.scope == 'full' || needs.reuse.outputs.scope == 'native'
       - name: Validate article rendering and publication metadata
         if: needs.reuse.outputs.scope == 'articles'
         run: node --test tests/articles.test.cjs tests/sitemap.test.cjs
@@ -144,7 +162,7 @@ jobs:
   release:
     name: Published release integrity
     needs: reuse
-    if: needs.reuse.outputs.run_id == '' && needs.reuse.outputs.scope == 'full'
+    if: needs.reuse.outputs.run_id == '' && (needs.reuse.outputs.scope == 'full' || needs.reuse.outputs.scope == 'native')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -158,7 +176,7 @@ jobs:
 
   browser:
     needs: [reuse, prepare]
-    if: needs.reuse.outputs.run_id == '' && needs.reuse.outputs.scope == 'full' && needs.prepare.result == 'success'
+    if: needs.reuse.outputs.run_id == '' && (needs.reuse.outputs.scope == 'full' || needs.reuse.outputs.scope == 'native') && needs.prepare.result == 'success'
     uses: ./.github/workflows/browser-validation.yml
     with:
       mode: ${{ needs.prepare.outputs.browser_mode }}
@@ -188,7 +206,7 @@ jobs:
           elif [ "$SCOPE" = articles ] || [ "$SCOPE" = roadmap ]; then
             test "$ASSEMBLY" = success && test "$RELEASE" = skipped && test "$BROWSER" = skipped
           else
-            test "$SCOPE" = full
+            test "$SCOPE" = full || test "$SCOPE" = native
             test "$ASSEMBLY" = success && test "$RELEASE" = success && test "$BROWSER" = success
           fi
 
