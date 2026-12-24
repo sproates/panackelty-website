@@ -39,3 +39,9 @@ For an approved hosting cutover or rollback, follow [the migration procedure](do
 Publish freshly after assigning the domain, then verify the root and www in a
 browser, playground execution and exact deployed bytes. Do not mark production
 accepted from a domain setting, command-line check or deployment result alone.
+
+For a native-only maintenance promotion, use the bounded
+[release-promotion route](docs/RELEASE_PROMOTION.md). Keep native download and
+example acceptance, assembly, links and browser smoke/navigation checks. Reuse
+unchanged release and playground evidence; do not run full compiler verification
+or full browser integration merely because native version pins changed.

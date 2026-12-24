@@ -116,3 +116,47 @@ test('roadmap gate requires focused validation and skips only unrelated jobs',()
   assert.match(workflow,/- run: make build/);
   assert.match(workflow,/Verify deployed website bytes and provenance/);
 });
+
+test('native promotion reuses unchanged playground only for bounded version and static-page edits',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'native-promotion-'));
+  const git=args=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  const write=(p,s)=>{fs.mkdirSync(path.dirname(path.join(dir,p)),{recursive:true});fs.writeFileSync(path.join(dir,p),s);};
+  const commit=()=>{git(['add','.']);git(['-c','user.name=Test','-c','user.email=test@example.com','commit','-qm','fixture']);return git(['rev-parse','HEAD']).trim();};
+  const pin=version=>JSON.stringify({version,sha256:{'linux-x86_64':'a'.repeat(64),'macos-arm64':'b'.repeat(64)},installerSha256:'c'.repeat(64)});
+  const source=commit=>JSON.stringify({repository:'sproates/panackelty',commit,installerCommit:commit,documentationCommit:'d'.repeat(40),notes:'CHANGELOG.md'});
+  const home=(version,label)=>`<p>${version}</p><div class="release-overview"><a href="releases/">${label}</a></div><script src="site.js"></script>`;
+  const page=(version,revision)=>`<p>Install ${version} ${revision}</p><pre>unchanged program</pre>`;
+  try {
+    git(['init','-q']);
+    write('site/native-release.json',pin('0.1.0-alpha.17'));write('site/native-release.txt','0.1.0-alpha.17\n');write('release-source.json',source('a'.repeat(40)));
+    for(const p of ['site/playground.json','preview-tool.json','.github/workflows/browser-validation.yml']) write(p,'unchanged');
+    write('site/index.html',home('0.1.0-alpha.17','Alpha.17'));write('site/get-started/index.html',page('0.1.0-alpha.17','a'.repeat(40)));write('CHANGELOG.md','Alpha.17');
+    const base=commit();
+    write('site/native-release.json',pin('0.1.0-alpha.19'));write('site/native-release.txt','0.1.0-alpha.19\n');write('release-source.json',source('b'.repeat(40)));
+    write('site/index.html',home('0.1.0-alpha.19','Alpha.19'));write('site/get-started/index.html',page('0.1.0-alpha.19','b'.repeat(40)));write('CHANGELOG.md','Alpha.19\nAlpha.18\nAlpha.17');
+    const good=commit();assert.equal(select(base,good,git),'native');
+    for(const [file,text] of [
+      ['site/playground.json','changed'],['site/styles.css','changed'],
+      ['site/get-started/index.html',page('0.1.0-alpha.19','b'.repeat(40))+'<script>run()</script>'],
+      ['site/index.html',home('0.1.0-alpha.19','Alpha.19').replace('site.js','other.js')],
+      ['site/native-release.txt','0.1.0-alpha.18\n'],['site/native-release.json',pin('0.1.0-alpha.19').replace('a'.repeat(64),'invalid')],
+      ['release-source.json',source('b'.repeat(40)).replace('d'.repeat(40),'e'.repeat(40))]
+    ]) {
+      git(['checkout','-q','--detach',good]);write(file,text);assert.equal(select(base,commit(),git),'full',file);
+    }
+    git(['checkout','-q','--detach',good]);fs.chmodSync(path.join(dir,'site/native-release.json'),0o755);assert.equal(select(base,commit(),git),'full');
+    git(['checkout','-q','--detach',good]);fs.unlinkSync(path.join(dir,'site/native-release.json'));assert.equal(select(base,commit(),git),'full');
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('native promotion gate retains archive and browser smoke acceptance',()=>{
+  const workflow=fs.readFileSync('.github/workflows/check.yml','utf8');
+  const gate=workflow.match(/        run: \|\n(          test "\$LOOKUP"[\s\S]*?)\n\n  publish:/)[1].replace(/^          /gm,'');
+  const env={LOOKUP:'success',REUSED_RUN:'',SCOPE:'native',ASSEMBLY:'success',RELEASE:'success',BROWSER:'success'};
+  const check=env=>spawnSync('/bin/sh',['-e','-c',gate],{env}).status;
+  assert.equal(check(env),0);
+  for(const key of ['ASSEMBLY','RELEASE','BROWSER']) for(const value of ['failure','cancelled','skipped']) assert.notEqual(check({...env,[key]:value}),0);
+  assert.match(workflow,/Acquire the published native preview tool\n        if: needs.reuse.outputs.scope == 'native'/);
+  assert.match(workflow,/if \[ "\$\{\{ needs.reuse.outputs.scope \}\}" = native \]; then\n            echo 'mode=smoke'/);
+  for(const name of ['Read pinned preview tool revision','Check out pinned preview tool source','Install native tool build prerequisites','Build the preview tool once']) assert.ok(workflow.includes(`name: ${name}\n        if: needs.reuse.outputs.scope == 'full'`));
+});

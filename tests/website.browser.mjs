@@ -39,7 +39,7 @@ test('editorial pages have consistent clean navigation at desktop and phone widt
 });
 test('release availability and copy controls remain explicit',async({page,context,browserName})=>{
   await page.goto('/roadmap/');
-  await expect(page.locator('#available-now')).toContainText('Alpha.17: build useful programs.');
+  await expect(page.locator('#available-now')).toContainText('Alpha.19: independent HTTP tools.');
   await expect(page.locator('#alpha-17')).toHaveCount(1);
   await expect(page.locator('#future-alpha-releases')).toContainText('Future alpha releases.');
   await expect(page.locator('#future-alpha-releases')).toContainText('not released');

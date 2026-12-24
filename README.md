@@ -189,3 +189,8 @@ playground embeds its unchanged stylesheet contents in cascade order and omits
 the clipboard script, which it does not use. Browser package v0.4.1 imports only
 the WASI modules required for execution. Run browser integration with one worker
 against this shared server; all scenarios and all three engines still run.
+
+Native-only maintenance promotions use the [focused native route](docs/RELEASE_PROMOTION.md)
+when the playground and executable page content are unchanged. It retains public
+release-integrity checks, website assembly and three-engine smoke/navigation
+coverage, using a published preview server without rebuilding the core toolchain.

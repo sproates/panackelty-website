@@ -1,8 +1,8 @@
 {
-  "version": "0.1.0-alpha.17",
+  "version": "0.1.0-alpha.19",
   "sha256": {
-    "linux-x86_64": "38567b273592c1086741e0a785539823cea322f4f54a3fbfce95ec4a711bb3cd",
-    "macos-arm64": "325023c538d10b066cfa396e6b0831d252fa79959bb71a527741b5545e6b72dd"
+    "linux-x86_64": "272fd4517c71cfb4eb7fd2cf0cde1143aed44e4f52f0801fb3c6e812947f95a2",
+    "macos-arm64": "4be2febab27522233954d80b72cad2c1ccf3e091220249303245a64fdb4ca792"
   },
-  "installerSha256": "64da1c9b700656e5f5038a78c381847338d55f2d68e6ebbb0a45ebc6ccb06b71"
+  "installerSha256": "185e536f24c0f7942dfa3f0435a9c2ffa562deacebdbc7472ee19470b5e9bb9e"
 }
