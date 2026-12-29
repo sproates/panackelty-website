@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "repository": "sproates/panackelty",
-  "revision": "d0aa2ad25fcd988b80017b99fb8c730db8f04ec3",
+  "revision": "7c6dfbb88f334db9cf8a80171d3c6c87011b1f53",
   "dirty": false,
-  "release": "alpha.17",
+  "release": "alpha.20",
   "publication": "release",
   "documents": [
     {
@@ -60,7 +60,7 @@
       "title": "HTTP client reference",
       "intro": "Fetch pages with explicit limits and diagnostic errors.",
       "name": "http-client.md",
-      "sha256": "71da0c3bfe82e17ad94ac5797af8a9d3ad44798c04f4ac2ded951d8503d26987"
+      "sha256": "7ff72c1b82289dddd0f7161ce4a46a2b3084e1a6e85c40f1cc765671b3361079"
     },
     {
       "source": "docs/guides/HTML_EXTRACTION.md",
@@ -133,6 +133,14 @@
       "intro": "Install releases, select a version and recover interrupted work.",
       "name": "TOOLCHAIN.md",
       "sha256": "ceb54ed68be4c181dbfc7c4269b3c7476cb789594d7c6d17fd275086e0fa5c97"
+    },
+    {
+      "source": "docs/guides/RUNTIME_ERRORS.md",
+      "route": "playbook/runtime-errors",
+      "title": "Runtime errors",
+      "intro": "Find source locations for runtime failures without changing program I/O.",
+      "name": "RUNTIME_ERRORS.md",
+      "sha256": "962dd448370e9b4c67ed2bfe06fbb0584d89216d69ca27b3310272dd645100f3"
     },
     {
       "source": "docs/guides/DEVELOPER_TOOLS.md",

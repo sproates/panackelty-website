@@ -29,6 +29,7 @@
 <li class="toc-level-2"><a href="#supported-urls-and-http-behaviour">Supported URLs and HTTP behaviour</a></li>
 <li class="toc-level-2"><a href="#httperror">HttpError</a></li>
 <li class="toc-level-2"><a href="#try-a-complete-client">Try a complete client</a></li>
+<li class="toc-level-3"><a href="#migrating-tls-error-handling">Migrating TLS error handling</a></li>
 <li class="toc-level-2"><a href="#alpha-16-detailed-errors">Alpha.16: detailed errors</a></li>
 <li class="toc-level-3"><a href="#httpclienterror">HttpClientError</a></li>
 <li class="toc-level-3"><a href="#httpclienterror-render">HttpClientError.render()</a></li></ul></nav>
@@ -65,7 +66,7 @@
 <p><strong>Returns:</strong> <code>Ok(Response)</code> for a complete HTTP response, including HTTP error statuses. Defaults are 10 seconds, 64 KiB of response headers and 1 MiB of response body. The client adds a byte-counted <code>Content-Length</code>, sends one POST and closes the connection. It does not follow redirects or retry the request.</p>
 <p><strong>Errors:</strong> <code>InvalidRequest</code> for an oversized encoded request or invalid content type; otherwise the diagnostic client&#39;s URL, transport and protocol errors. The client does not interpret the body or validate a media-type grammar beyond the header safety bounds. JSON serialization and application contracts belong to the caller.</p>
 <pre><code class="language-panack">response &lt;- await client.post(url, encoded_json.encode_utf8(), &quot;application/json&quot;)</code></pre>
-<p>See the <a href="https://github.com/sproates/panackelty/blob/d0aa2ad25fcd988b80017b99fb8c730db8f04ec3/docs/guides/TYPED_HTTP.md">typed HTTP guide</a> for a complete two-service use.</p>
+<p>See the <a href="https://github.com/sproates/panackelty/blob/7c6dfbb88f334db9cf8a80171d3c6c87011b1f53/docs/guides/TYPED_HTTP.md">typed HTTP guide</a> for a complete two-service use.</p>
 <h2 id="post-with-limits">post_with_limits</h2>
 <pre><code class="language-panack">async post_with_limits(url: Str, body: Bytes, content_type: Str, limits: ClientLimits): Result[Response,HttpClientError]</code></pre>
 <p><strong>Parameters:</strong> the same URL, body and content type as <code>post</code>, plus <code>limits: ClientLimits</code> for the timeout, response-header and response-body bounds. These limits do not change the 64 KiB maximum for the complete encoded request.</p>
@@ -140,7 +141,8 @@ record Response {
 <li><code>UnsupportedHost</code>: The hostname or address isn&#39;t supported, including IPv6.</li>
 <li><code>DnsFailure</code>: The hostname couldn&#39;t be resolved.</li>
 <li><code>ConnectFailure</code>: A connection couldn&#39;t be established.</li>
-<li><code>TlsFailure</code>: TLS negotiation or certificate verification failed.</li>
+<li><code>TlsVerificationFailure</code>: The server certificate or TLS trust configuration could not be verified. This does not distinguish a hostname mismatch, an untrusted or expired certificate, or a local trust-store problem.</li>
+<li><code>TlsFailure</code>: Another TLS connection failure occurred; a verification failure has not been identified.</li>
 <li><code>Timeout</code>: The operation exceeded its deadline.</li>
 <li><code>ProtocolError(Str)</code>: The response is malformed, incomplete or ambiguously framed.</li>
 <li><code>LimitExceeded(Str)</code>: A response exceeded a size limit.</li>
@@ -191,6 +193,8 @@ async main(): Unit {
 <pre><code class="language-sh">./panackelty/bin/panack deps lock --project http-client-example/panack.json
 ./panackelty/bin/panack run --project http-client-example/panack.json</code></pre>
 <p>The output starts with <code>Status: 200</code>, followed by <code>hello from Panackelty HTTP server</code>. The body already ends with a newline, so printing it adds a blank line. To try custom limits, replace <code>client.get(...)</code> with <code>client.get_with_limits(&quot;http://127.0.0.1:8080/&quot;, client.ClientLimits(5000, 16384, 65536))</code>.</p>
+<h3 id="migrating-tls-error-handling">Migrating TLS error handling</h3>
+<p>Certificate and trust verification failures now use <code>TlsVerificationFailure</code> in both client facades and <code>http/stream</code>. Existing exhaustive matches over <code>HttpError</code> need this additional case. Handle both TLS cases if the old handler was intended to cover every TLS failure. Neither category is a reason to disable certificate verification or to retry automatically. The native transport and its verification settings are unchanged.</p>
 <h2 id="alpha-16-detailed-errors">Alpha.16: detailed errors</h2>
 <h3 id="httpclienterror">HttpClientError</h3>
 <pre><code class="language-panack">record HttpClientError {
@@ -200,7 +204,7 @@ async main(): Unit {
 }</code></pre>
 <ul>
 <li><code>kind</code>: the <a href="../../reference/http-client/#httperror">HttpError</a> category for control flow.</li>
-<li><code>transport</code>: the underlying transport failure when one is available, including TLS details. URL, limit and protocol errors may have no transport error.</li>
+<li><code>transport</code>: the underlying transport failure when one is available, including TLS details. URL, limit and protocol errors may have no transport error. Native diagnostic text is available through <code>transport.native</code> for explicit inspection. Treat it as potentially sensitive, untrusted diagnostic text; do not print it automatically. TLS <code>render()</code> messages use controlled wording.</li>
 <li><code>endpoint</code>: the scheme, host and port as text when the URL was parsed and a request attempted. It excludes the request path and query.</li>
 </ul>
 <h3 id="httpclienterror-render">HttpClientError.render()</h3>
@@ -209,7 +213,7 @@ async main(): Unit {
 <p>None.</p>
 <p><strong>Returns:</strong> <code>Str</code>, a human-readable explanation with available endpoint and transport details.</p>
 <p>Pure. Match <code>kind</code> for control flow; do not parse the rendered wording.</p>
-<p>The diagnostic import was added in alpha.16. The original <code>http/client</code> and blocking <code>http/stream</code> remain compatible. Try the complete <a href="https://github.com/sproates/panackelty/blob/d0aa2ad25fcd988b80017b99fb8c730db8f04ec3/examples/network/http_diagnostic_client/README.md">diagnostic client example</a>.</p></article>
+<p>The diagnostic import was added in alpha.16. The original <code>http/client</code> and blocking <code>http/stream</code> remain compatible. Try the complete <a href="https://github.com/sproates/panackelty/blob/7c6dfbb88f334db9cf8a80171d3c6c87011b1f53/examples/network/http_diagnostic_client/README.md">diagnostic client example</a>.</p></article>
 </div>
 <!-- SITE_CLOSING -->
 </main>

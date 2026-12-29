@@ -37,7 +37,7 @@ test('article gate requires assembly success and skipped unrelated jobs, never f
   for(const key of ['LOOKUP','ASSEMBLY','RELEASE','BROWSER']) for(const value of ['failure','cancelled']) assert.notEqual(check({...env,[key]:value}),0);
   assert.notEqual(check({...env,SCOPE:'unknown'}),0);
   assert.notEqual(check({...env,ASSEMBLY:'skipped'}),0);
-  for(const name of ['Read pinned preview tool revision','Check out pinned preview tool source','Install native tool build prerequisites','Build the preview tool once']) assert.ok(workflow.includes(`name: ${name}\n        if: needs.reuse.outputs.scope == 'full'`));
+  assert.doesNotMatch(workflow,/make -C build\/preview-tool-source/);
   for(const job of ['release','browser']) assert.match(workflow.split(`  ${job}:`)[1].split(/\n  [a-z]+:/)[0],/needs.reuse.outputs.scope == 'full'/);
   assert.match(workflow,/run: node --test tests\/articles.test.cjs tests\/sitemap.test.cjs/);
   assert.match(workflow,/- run: make build/);
@@ -156,7 +156,7 @@ test('native promotion gate retains archive and browser smoke acceptance',()=>{
   const check=env=>spawnSync('/bin/sh',['-e','-c',gate],{env}).status;
   assert.equal(check(env),0);
   for(const key of ['ASSEMBLY','RELEASE','BROWSER']) for(const value of ['failure','cancelled','skipped']) assert.notEqual(check({...env,[key]:value}),0);
-  assert.match(workflow,/Acquire the published native preview tool\n        if: needs.reuse.outputs.scope == 'native'/);
+  assert.match(workflow,/Acquire the published native preview tool\n        if: needs.reuse.outputs.scope == 'full' \|\| needs.reuse.outputs.scope == 'native'/);
   assert.match(workflow,/if \[ "\$\{\{ needs.reuse.outputs.scope \}\}" = native \]; then\n            echo 'mode=smoke'/);
-  for(const name of ['Read pinned preview tool revision','Check out pinned preview tool source','Install native tool build prerequisites','Build the preview tool once']) assert.ok(workflow.includes(`name: ${name}\n        if: needs.reuse.outputs.scope == 'full'`));
+  assert.doesNotMatch(workflow,/make -C build\/preview-tool-source/);
 });

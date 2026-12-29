@@ -83,30 +83,8 @@ jobs:
           else
             echo "mode=$(node scripts/browser_scope.cjs)" >> "$GITHUB_OUTPUT"
           fi
-      - name: Read pinned preview tool revision
-        if: needs.reuse.outputs.scope == 'full'
-        id: preview-tool
-        run: node -e 'console.log("revision=" + require("./preview-tool.json").revision)' >> "$GITHUB_OUTPUT"
-      - name: Check out pinned preview tool source
-        if: needs.reuse.outputs.scope == 'full'
-        uses: actions/checkout@v6
-        with:
-          repository: sproates/panackelty
-          ref: ${{ steps.preview-tool.outputs.revision }}
-          path: build/preview-tool-source
-          persist-credentials: false
-      - name: Install native tool build prerequisites
-        if: needs.reuse.outputs.scope == 'full'
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y libcurl4-openssl-dev
-      - name: Build the preview tool once
-        if: needs.reuse.outputs.scope == 'full'
-        run: |
-          make -C build/preview-tool-source -j2 install PREFIX="$GITHUB_WORKSPACE/build/preview-tool"
-          echo "PANACK_HTTP_SERVER=$GITHUB_WORKSPACE/build/preview-tool/bin/panack-http-server" >> "$GITHUB_ENV"
       - name: Acquire the published native preview tool
-        if: needs.reuse.outputs.scope == 'native'
+        if: needs.reuse.outputs.scope == 'full' || needs.reuse.outputs.scope == 'native'
         shell: bash
         run: |
           node -e 'require("./scripts/check_native_release.cjs").validate()'

@@ -8,10 +8,10 @@ const directory=path.resolve(__dirname,'../docs/release');
 const home=fs.readFileSync(path.resolve(__dirname,'../site/index.html'),'utf8');
 const decode=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 
-test('all seventeen complete references and playbooks render with code, tables and valid local anchors',()=>{
+test('all eighteen complete references and playbooks render with code, tables and valid local anchors',()=>{
   const {metadata,sources}=readSnapshot();
   const pages=new Map(documents.map(d=>['/'+d.route+'/',render(d,metadata,sources,home)]));
-  assert.equal(pages.size,17);
+  assert.equal(pages.size,18);
   for(const doc of documents){
     const html=pages.get('/'+doc.route+'/');
     assert.doesNotMatch(html,/preview|unreleased|local draft|Prepared for alpha/i);

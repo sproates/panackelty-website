@@ -2,7 +2,7 @@
 
 Independent source and validation for the Panackelty website. Builds consume
 reviewed released artifacts; they do not check out or compile the core project.
-Website development and release promotion are independent of core. This repository
+Website CI acquires the checksum-verified published native toolchain for its preview server; it does not rebuild core. Website development and release promotion are independent of core. This repository
 now serves [panackelty.com](https://panackelty.com/), with successful production
 deployment, browser and exact-byte verification. See the
 [cutover record](docs/MIGRATION.md) for evidence, limitations and recovery.
@@ -30,7 +30,7 @@ The alpha.17 stdlib pages use a reviewed core snapshot in
 parameters, results, behaviour and errors directly on the site; GitHub links are
 supplementary implementation references.
 `make check` verifies generated content, complete examples and local links.
-The reference is promoted with the native and browser release pins. The 75
+The current release guides include source-aware runtime diagnostics and are promoted with the native and browser release pins. The 75
 recorded signatures and existing public stdlib implementations are unchanged
 from alpha.16. Alpha.17 JSON, HTML and crawler references and practical language,
 concurrency, project and application guides live in [docs/release](docs/release/README.md).
