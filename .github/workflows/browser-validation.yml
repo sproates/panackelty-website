@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: sproates/panackelty-browser
-          ref: 810e563b77e5b12ba28adc3f482d3b24f3eba929
+          ref: 3c324eee607cdbe0850f18608c6ee2b1032c4f4c
           path: build/browser-tests
           persist-credentials: false
 

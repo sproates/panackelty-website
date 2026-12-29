@@ -1,6 +1,6 @@
 # Released references and practical guides
 
-The seventeen documents in this directory are copied from the reviewed core
+The eighteen documents in this directory are copied from the reviewed core
 commit in `snapshot.json`. Each entry records its source path, content hash and
 public route. The HTTP/stdlib layout provides tables, code, a contents list and
 local links. Edit the canonical core document first, then refresh the snapshot.

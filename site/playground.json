@@ -1,8 +1,8 @@
 {
   "repository": "sproates/panackelty-browser",
-  "tag": "v0.5.0",
-  "sha256": "2fc973f3c8aeb22dcc02543dfd80355b91ce2dadf53ab49c43a4cab39d7f5b26",
-  "assetVersion": "e5270c2478223f3ddac26fbbae5a363af5d910fa5e24ccef7efbeb8259a87be6",
-  "coreVersion": "0.1.0-alpha.17",
+  "tag": "v0.6.0",
+  "sha256": "1434501f640b6656969154d7069cbff9670c0add62f8602415a952815d81a581",
+  "assetVersion": "ec720e97c2c137d83323c7269a9580327c7310fc342264d0147d5702f9b9c23b",
+  "coreVersion": "0.1.0-alpha.20",
   "bytecodeVersion": 10
 }

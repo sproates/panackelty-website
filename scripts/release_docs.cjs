@@ -24,6 +24,7 @@ const documents = [
   ['docs/guides/APPLICATIONS.md','playbook/applications','Install and manage tools','Install, update, repair and roll back named applications.'],
   ['docs/guides/SHARE_A_TOOL.md','playbook/share-a-tool','Share a tool','Package a useful program and give users a simple installation command.'],
   ['docs/guides/TOOLCHAIN.md','playbook/toolchain','Manage the toolchain','Install releases, select a version and recover interrupted work.'],
+  ['docs/guides/RUNTIME_ERRORS.md','playbook/runtime-errors','Runtime errors','Find source locations for runtime failures without changing program I/O.'],
   ['docs/guides/DEVELOPER_TOOLS.md','playbook/developer-tools','Build developer tools','Complete file-discovery, subprocess and small build-tool programs.'],
 ].map(([source,route,title,intro])=>({source,route,title,intro,name:path.posix.basename(source)}));
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -37,13 +38,13 @@ function snapshot(core, revision='HEAD') {
     fs.writeFileSync(path.join(directory,doc.name),text);
     return {...doc,sha256:hash(text)};
   });
-  fs.writeFileSync(path.join(directory,'snapshot.json'),JSON.stringify({schema:1,repository:'sproates/panackelty',revision,dirty:false,release:'alpha.17',publication:'release',documents:entries},null,2)+'\n');
+  fs.writeFileSync(path.join(directory,'snapshot.json'),JSON.stringify({schema:1,repository:'sproates/panackelty',revision,dirty:false,release:'alpha.20',publication:'release',documents:entries},null,2)+'\n');
 }
 
 function readSnapshot(sourceDirectory=directory) {
   const metadata=JSON.parse(fs.readFileSync(path.join(sourceDirectory,'snapshot.json'),'utf8'));
   if(metadata.schema!==1 || metadata.repository!=='sproates/panackelty' || !/^[0-9a-f]{40}$/.test(metadata.revision) ||
-    typeof metadata.dirty!=='boolean' || metadata.release!=='alpha.17' || metadata.publication!=='release' ||
+    typeof metadata.dirty!=='boolean' || metadata.release!=='alpha.20' || metadata.publication!=='release' ||
     !Array.isArray(metadata.documents) || metadata.documents.length!==documents.length) throw new Error('Invalid Release documentation snapshot');
   const sources={};
   documents.forEach((doc,i)=>{
@@ -87,9 +88,9 @@ ${origin?`<link rel="canonical" href="${escape(origin+'/'+doc.route+'/')}"><meta
 <title>${escape(doc.title)} — Panackelty</title></head><body>
 <a class="skip-link" href="#main">Skip to content</a><!-- SITE_HEADER -->
 <main id="main" class="capabilities-page http-docs stdlib-api-reference">
-<section class="capabilities-hero" aria-labelledby="page-title"><p class="eyebrow">Alpha.17 · reference and guides</p>
+<section class="capabilities-hero" aria-labelledby="page-title"><p class="eyebrow">Alpha.20 · reference and guides</p>
 <h1 id="page-title">${escape(doc.title)}</h1><p class="lede">${escape(doc.intro)}</p>
-<details><summary>More alpha.17 references and guides</summary><nav aria-label="Release reference and guides">${navigation}</nav></details></section>
+<details><summary>More alpha.20 references and guides</summary><nav aria-label="Release reference and guides">${navigation}</nav></details></section>
 <div class="capabilities-layout"><nav class="capabilities-toc" aria-label="On this page"><p class="eyebrow">On this page</p><ul>${toc}</ul></nav>
 <article class="capabilities-content http-docs-content">${renderMarkdown(source)}
 <p class="source-reference">Core documentation: <a href="https://github.com/${metadata.repository}/blob/${metadata.revision}/${doc.source}">${metadata.revision.slice(0,8)}</a>.</p>
