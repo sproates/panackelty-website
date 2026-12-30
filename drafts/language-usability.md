@@ -1,7 +1,7 @@
 ---
 title: Language usability
 status: draft
-summary: Understanding a compiler decision, finding a runtime failure and getting back to your code. The everyday experience of working with Panackelty.
+summary: Clickable errors, runtime source locations and less waiting. Recent work on the everyday experience of writing Panackelty.
 tags:
   - tooling
   - errors
@@ -27,65 +27,58 @@ That sounds fairly ordinary. It should be.
 
 You shouldn't need to copy a filename out of a terminal, find it in your project and count down to the right line. And the extension shouldn't have a different opinion from the compiler about whether your program is valid. It runs the installed compiler against the project and presents what it reports.
 
-This is deliberately still a modest extension. Checking is explicit, rather than happening on every keystroke, and it doesn't yet provide completion, hover information or a language server. Editing clears stale check results so yesterday's error doesn't keep pointing at today's code.
+The command finds the nearest project manifest above the active file, within the workspace. That matters when you've opened a larger folder containing several projects: the file you're working on provides the context, rather than leaving you to assemble a command with the right paths.
 
-## Why does the compiler accept this?
+There's also a less visible part of making clickable errors work. Suppose you check a file, get an error on line 20, then insert five lines above it. That old position is no longer reliable. Editing clears stale check results; you run the check again when you want an updated answer.
 
-Sometimes the useful question goes beyond where the error is. You want to know why the compiler thinks something is safe, or which assumption it couldn't establish.
-
-Panackelty has `panack explain` for that. For example, save this as `example.panack`:
-
-```panack
-pure remaining(n: Nat): Nat {
-  if n >= 2 { n - 2 } else { 0 }
-}
-
-main(): Void {
-  print(remaining(5))
-}
-```
-
-`Nat` represents non-negative whole numbers, so the compiler needs to establish that the subtraction won't produce a negative result. Here the surrounding condition gives it the information it needs.
-
-Ask for a text explanation:
-
-```sh
-panack explain --text example.panack --function remaining
-```
-
-Among the other decisions, the report includes:
-
-```text
-subtraction: proved
-source: project/example.panack:2:15-2:20
-expression: n - 2
-operand types: Nat, Nat
-obligation: left >= right
-right constant: 2
-left lower bound: 2
-guard branch: true
-source: project/example.panack:2:6-2:12
-expression: n >= 2
-reason: retained lower bound is at least the right constant
-```
-
-The interesting part is the connection between the subtraction and the condition. The compiler has retained the lower bound established by `n >= 2`, and the explanation shows where that fact came from. Change the subtraction to `n - 3` and that bound is no longer enough.
-
-These are decisions retained from the actual checker. The explanation doesn't run a separate analysis and hope to arrive at the same answer. It can also show inferred types, argument checks and effect requirements. Where information is unavailable, it says so.
-
-Without `--text`, a terminal opens the interactive explorer. You can select a source statement and inspect the decisions behind it. I like being able to ask these questions about accepted code too. Understanding why something works is useful when you're learning the language or changing a function you haven't looked at for a while.
+This is deliberately still a modest extension. Checking is explicit, rather than happening on every keystroke, and it doesn't yet provide completion, hover information or a language server. But the things it does provide need to behave predictably.
 
 ## When the program fails at runtime
 
 A runtime failure needs a different kind of help. Knowing that an array index is out of bounds is a start, but you also need to know which expression used it and how execution got there.
 
-Alpha.20 added source-aware runtime diagnostics. From the command line, use `panack run --source-errors` with your source file. In VS Code 0.3.0, **Panackelty: Run with source diagnostics** provides the same facility, with clickable source locations in the integrated terminal.
+Alpha.20 added source-aware runtime diagnostics. Here's a small program that tries to read beyond the end of an array. Save it as `items.panack`:
 
-The original runtime error remains visible. Added context identifies the source expression and retained callers, where that information can be validated. The program runs once; looking up the failure doesn't execute it again.
+```panack
+pure pick(items: [Nat], index: Nat): Nat {
+  items[index]
+}
+main(): Void { print(pick([7], 2)) }
+```
+
+Run it with:
+
+```sh
+panack run --source-errors items.panack
+```
+
+The first line is still the original error:
+
+```text
+error: VM trap: index is out of bounds
+```
+
+The added context connects it to the source. These are excerpts from the two reported frames, with the instruction and source-map bookkeeping omitted:
+
+```text
+function: project/items.panack:pick
+location: project/items.panack:2:3
+expression: items[index]
+
+function: project/items.panack:main
+location: project/items.panack:4:22
+expression: pick([7], 2)
+```
+
+Now I can see both the access that failed and the call that supplied the arguments. In VS Code 0.3.0, **Panackelty: Run with source diagnostics** runs the program in the integrated terminal, where those workspace locations are clickable. Runtime messages stay beside the program's output; compiler checks use the Problems panel.
+
+The program runs once. Looking up the failure doesn't execute it again. That's particularly important for a program that writes files or sends requests: asking where it failed mustn't repeat the work it did before stopping.
 
 There is a cost to preparing and resolving that context, so this remains an explicit development mode. It also takes care with stale source files. If the source has changed and can no longer be matched to the executed program, an honest unavailable location is better than a confident link to the wrong line.
 
 ## Waiting is part of usability
+
+I've already written about [what `panack explain` can tell you](/articles/do-not-underestimate-panack-explain/) and [moving to an interactive explorer](/articles/a-new-direction-for-panack-explain/). The recent change is about how quickly you can get back into a review you've already opened.
 
 An explanation can be accurate and still be frustrating if opening it interrupts your train of thought.
 
@@ -101,6 +94,8 @@ The newest addition is terminal-aware colour for compiler errors and text explan
 
 Colour is extra information for the eye. The words, source positions and spacing still need to work without it.
 
-Automatic mode checks the output stream it's actually writing to. Redirected output stays plain, and `NO_COLOR` is respected. You can also choose `--color=always` or `--color=never` immediately after the command. Captured VS Code diagnostics remain plain, and the tool doesn't recolour your program's own output.
+Automatic mode checks the output stream it's actually writing to. If you save a text explanation to a file while leaving errors in the terminal, the saved report stays plain and terminal diagnostics can still use colour. Checking whether the command was launched from a terminal wouldn't be enough; the two destinations can be different.
+
+`NO_COLOR` is respected, and you can explicitly choose `--color=always` or `--color=never` immediately after the command. Captured VS Code diagnostics remain plain, and the tool doesn't recolour your program's own output. A script reading a report shouldn't have to strip out decoration that was meant for a person.
 
 These are small details compared with designing a type system. But they're details you meet repeatedly while writing a real program. I want Panackelty to make that everyday work easier, including the moments when the program isn't doing what you intended.
