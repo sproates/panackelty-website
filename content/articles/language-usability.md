@@ -1,6 +1,8 @@
 ---
 title: Language usability
-status: draft
+status: published
+date: 2026-12-30
+publishedAt: 2026-12-30T16:11:00+01:00
 summary: Clickable errors, runtime source locations and less waiting. Recent work on the everyday experience of writing Panackelty.
 tags:
   - tooling
