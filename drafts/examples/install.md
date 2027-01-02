@@ -25,7 +25,31 @@ For the published toolchain, follow [Get started](/get-started/). For this compl
 candidate suite, contributors need the matching development toolchain described
 below. Do not assume an alpha.20 compiler can read newer saved bytecode.
 
+## What each download contains
+
+The **source workspace** contains the lessons, guides, project task files and
+worker-batch sample inputs. A **named application package** contains its manifest,
+lock, application source and selected supporting files. For example, the ledger
+package includes `balanced.json` and `discrepancy.json`, but not the repository's
+`tasks.json` or `batch/` directory. Keep the source workspace when following those
+authoring walkthroughs; installing `dev-tools` does not install the ledger project.
+
+The current native archive recipe copies the examples but omits `packages/crawl`.
+That must be corrected before the bundled auditor and collector are advertised
+as runnable. The separately prepared application packages already vendor that
+dependency. Full repository guides are also obtained through the source workspace
+or website, rather than assumed to exist in the native archive.
+
+Manifest toolchain versions are **exact matches**, not minimum requirements.
+The development manifests still say alpha.20, including applications that use
+later APIs. Use the reviewed development source and matching toolchain; the
+version string alone does not establish published alpha.20 compatibility.
+Release preparation must align application/dependency pins and regenerate locks
+once the new toolchain version is selected. Repository-relative README links
+outside an application archive must also be replaced or supplied before publication.
+
 ## Work from one reviewed source snapshot
+
 
 Use the immutable source links shown on every page. The downloadable source
 snapshot and exact revision are linked in each page's provenance note. Extract it
