@@ -34,19 +34,21 @@ package includes `balanced.json` and `discrepancy.json`, but not the repository'
 `tasks.json` or `batch/` directory. Keep the source workspace when following those
 authoring walkthroughs; installing `dev-tools` does not install the ledger project.
 
-The current native archive recipe copies the examples but omits `packages/crawl`.
-That must be corrected before the bundled auditor and collector are advertised
-as runnable. The separately prepared application packages already vendor that
-dependency. Full repository guides are also obtained through the source workspace
-or website, rather than assumed to exist in the native archive.
+The development native install recipe now includes `packages/crawl` alongside
+HTTP and HTML, correcting the omission found during distribution review. This
+does not change published alpha.20 packages. The separately prepared application
+packages also vendor those dependencies. Full repository guides are obtained
+through the source workspace or website, rather than assumed to exist in the
+native archive. The selected release archive still needs its own contents check.
 
 Manifest toolchain versions are **exact matches**, not minimum requirements.
 The development manifests still say alpha.20, including applications that use
 later APIs. Use the reviewed development source and matching toolchain; the
 version string alone does not establish published alpha.20 compatibility.
 Release preparation must align application/dependency pins and regenerate locks
-once the new toolchain version is selected. Repository-relative README links
-outside an application archive must also be replaced or supplied before publication.
+once the new toolchain version is selected. Application READMEs now link to an
+immutable source workspace for material outside their archives; final release
+preparation must select the corresponding release snapshot for those links.
 
 ## Work from one reviewed source snapshot
 

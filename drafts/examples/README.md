@@ -74,3 +74,9 @@ execution, full verification or publication was performed.
 
 The last steps are release work, not completed by preparing this draft. The
 existing alpha.20 site stays truthful and unchanged until that promotion.
+
+The packaging-correction follow-up updates installation guidance to distinguish
+the corrected development install recipe from unchanged published alpha.20
+packages. Core application READMEs now provide immutable source-workspace links.
+The accepted guide snapshot remains unchanged; selected-release artifacts, pins
+and publication still require separate completion.
