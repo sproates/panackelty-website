@@ -4,8 +4,9 @@
 
 The owner accepted PR #100's preview at `0a3ce83f`, without publication approval.
 The [handover](drafts/examples/README.md) now records the bounded distribution
-follow-up: six local app inventories pass; exact pins/locks, missing native crawl
-content and packaged README links need release-specific resolution. Installation
+follow-up: six local app inventories pass. Core packaging now includes crawl,
+and application READMEs provide immutable source-workspace links. Exact pins/locks
+and selected release-artifact acceptance remain. Installation
 guidance distinguishes source workspaces from minimal application archives.
 No release pins, production routes or articles change.
 

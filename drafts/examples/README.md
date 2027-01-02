@@ -15,11 +15,12 @@ The owner accepted the preview at website commit
 `0a3ce83fdc85502a88260fe30329dfb8fb73e93a` on 2 January 2027, without publication
 approval. The subsequent bounded distribution inspection adds factual guidance
 to `install.md`: source-workspace inputs versus packed apps, exact toolchain pins,
-the native recipe's missing crawl package and repository-relative archive links.
+the native crawler-packaging correction and immutable source links for archive
+readers.
 The accepted guide snapshot and executable examples are unchanged. See core's
 [distribution checklist](https://github.com/sproates/panackelty/blob/next/docs/roadmap/records/idiomatic-distribution-readiness.md).
-This follow-up is not a claim that the owner has reviewed new wording or that
-release package gaps have been fixed. PR #100 remains an unpublished draft.
+This follow-up does not claim owner review of the new wording or acceptance of
+a selected release package. PR #100 remains an unpublished draft.
 
 ## Source and maintenance
 
