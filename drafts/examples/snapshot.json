@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "repository": "sproates/panackelty",
+  "revision": "926e7d3a3ffa7249603ad7185bfc422216f7b5e6",
+  "publication": "unpublished",
+  "documents": [
+    {
+      "source": "docs/guides/EXAMPLES.md",
+      "route": "examples/tasks",
+      "title": "Find an example by task",
+      "intro": "Choose a complete example for the job you want to do.",
+      "file": "sources/tasks.md",
+      "sha256": "bd4fe66f507d0efc9f9e96309144c849fc4b65a8e011447b676577f73a70111b"
+    },
+    {
+      "source": "docs/guides/LANGUAGE_DATA_EXAMPLES.md",
+      "route": "examples/language-data",
+      "title": "Language and data",
+      "intro": "Model inputs, preserve exact values and handle missing or invalid data.",
+      "file": "sources/language-data.md",
+      "sha256": "a00a3b5946d6067b140b05952948407c7bd2be0c714cde5885a8a78b38281c5c"
+    },
+    {
+      "source": "docs/guides/PRACTICAL_IO_EXAMPLES.md",
+      "route": "examples/practical-io",
+      "title": "Practical input and output",
+      "intro": "Read, decode, clean up and publish through explicit resource boundaries.",
+      "file": "sources/practical-io.md",
+      "sha256": "84a587c1215fc582fa384d2e3dd53a5629c3021bb45d32034610b8e64d0b12fb"
+    },
+    {
+      "source": "docs/guides/COMPOSITION_EXAMPLES.md",
+      "route": "examples/composition",
+      "title": "Combine the pieces",
+      "intro": "Use deadlines, streams, gzip and diagnostics in complete programs.",
+      "file": "sources/composition.md",
+      "sha256": "ddfc046e8d4ed812798f8513e529da395ab2f94d7046296b8af07979b5481e91"
+    },
+    {
+      "source": "docs/guides/WORKERS.md",
+      "route": "examples/workers",
+      "title": "Concurrent work with workers",
+      "intro": "Choose a scoped task, map, streaming pool or staged pipeline.",
+      "file": "sources/workers.md",
+      "sha256": "a74fe4fcd4ba3c5e1cbc05e2f1746cc0d394fcf712aed57103f6687172234bfe"
+    },
+    {
+      "source": "docs/guides/DEVELOPER_TASKS.md",
+      "route": "examples/developer-tasks",
+      "title": "Run a project workflow",
+      "intro": "Configure checking, compilation, sample execution and packaging.",
+      "file": "sources/developer-tasks.md",
+      "sha256": "cb4746bacf1a26d3781c5a9e22faf401bf14f3e5314e216f3239c8ad4aaecaa7"
+    },
+    {
+      "source": "docs/guides/LEDGER_BATCH.md",
+      "route": "examples/worker-build",
+      "title": "Process a ledger batch",
+      "intro": "Use workers to coordinate real subprocess workloads and retain useful results.",
+      "file": "sources/worker-build.md",
+      "sha256": "1babc9b6d2d1c80ecd0c52ead26a8aded9069148e4fcb4e6820f13b5fb8cd632"
+    },
+    {
+      "source": "examples/html/site_audit/README.md",
+      "route": "examples/site-audit",
+      "title": "Audit a website",
+      "intro": "Report HTTP and metadata findings with honest partial results.",
+      "file": "sources/site-audit.md",
+      "sha256": "3c07bb36f5933efeeec79c30ed300d6b4375b70ec50cc5fab8e554510e90cfa4"
+    },
+    {
+      "source": "docs/guides/CATALOGUE_COLLECTION.md",
+      "route": "examples/catalogue",
+      "title": "Collect a catalogue",
+      "intro": "Turn linked pages into validated records and deterministic exports.",
+      "file": "sources/catalogue.md",
+      "sha256": "1aa1648c6c3ad9b3d797d1cdf42555faee11ff6bad9bc00247c815f0a83a321a"
+    },
+    {
+      "source": "examples/html/catalogue_collector/README.md",
+      "route": "examples/catalogue-command",
+      "title": "Catalogue command and schema",
+      "intro": "Install the collector, choose bounds and interpret its reports.",
+      "file": "sources/catalogue-command.md",
+      "sha256": "423c1a717864597758401e6775f4c2811ff416005072032ebb31f1326d123a68"
+    },
+    {
+      "source": "docs/guides/WORK_QUEUE.md",
+      "route": "examples/work-queue",
+      "title": "Build a stateful work queue",
+      "intro": "Run an HTTP service and client with explicit state transitions.",
+      "file": "sources/work-queue.md",
+      "sha256": "f6c86da04c6a7a29860798e4e489b5e32f37308fbc17dfb036ffd1074bb3a203"
+    },
+    {
+      "source": "docs/guides/LEDGER_RECONCILIATION.md",
+      "route": "examples/ledger",
+      "title": "Reconcile exact balances",
+      "intro": "Check running balances and the closing total without hidden rounding.",
+      "file": "sources/ledger.md",
+      "sha256": "44f9ff75558362a4b1277c96dfb334435c3683f9bd8dd65ee9cc99a9b4192fce"
+    },
+    {
+      "source": "docs/guides/FILE_INVENTORY.md",
+      "route": "examples/file-inventory",
+      "title": "Report file changes",
+      "intro": "Compare deterministic snapshots and publish results without overwriting.",
+      "file": "sources/file-inventory.md",
+      "sha256": "b0c21ea2ced5f61b1f0d03783b2c4e70d715dcd75b1bedfe0b5c7ae9691fb1ab"
+    }
+  ]
+}

@@ -1,5 +1,25 @@
 # Website roadmap
 
+## Examples preview accepted; distribution gates recorded, 2 January 2027
+
+The owner accepted PR #100's preview at `0a3ce83f`, without publication approval.
+The [handover](drafts/examples/README.md) now records the bounded distribution
+follow-up: six local app inventories pass. Core packaging now includes crawl,
+and application READMEs provide immutable source-workspace links. Exact pins/locks
+and selected release-artifact acceptance remain. Installation
+guidance distinguishes source workspaces from minimal application archives.
+No release pins, production routes or articles change.
+
+## Examples release handover prepared, 2 January 2027
+
+The [unpublished candidate](drafts/examples/README.md) prepares 15 pages covering
+GI#310's task catalogue, learning paths, six applications and installation/version
+guidance. It uses the accepted core snapshot at `926e7d3a`, preserves executable
+examples and stays outside production assembly. Review, release/version selection,
+package-specific handover and publication remain; native/browser pins and articles
+are unchanged. Focused rendering/link checks reuse application evidence; no full
+verification or publication.
+
 ## Future alpha releases: planning update, 22 December 2026
 
 Consolidate the former alpha.18, alpha.19 and alpha.20 allocations into **Future
