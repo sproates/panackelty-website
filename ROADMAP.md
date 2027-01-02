@@ -1,5 +1,15 @@
 # Website roadmap
 
+## Examples release handover prepared, 2 January 2027
+
+The [unpublished candidate](drafts/examples/README.md) prepares 15 pages covering
+GI#310's task catalogue, learning paths, six applications and installation/version
+guidance. It uses the accepted core snapshot at `926e7d3a`, preserves executable
+examples and stays outside production assembly. Review, release/version selection,
+package-specific handover and publication remain; native/browser pins and articles
+are unchanged. Focused rendering/link checks reuse application evidence; no full
+verification or publication.
+
 ## Future alpha releases: planning update, 22 December 2026
 
 Consolidate the former alpha.18, alpha.19 and alpha.20 allocations into **Future
